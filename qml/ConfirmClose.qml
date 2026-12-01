@@ -50,7 +50,7 @@ Dialog {
                 for (const i of dlg.indexes)
                     if (i < dlg.docs.count)
                         n.push(dlg.docs.get(i).name);
-                return (dlg.indexes.length > 1 ? n.join(", ") + "\n\n" : "") + qsTr("Your changes are lost if you don't save them.");
+                return (dlg.indexes.length > 1 ? n.join(", ") + "\n\n" : "") + qsTr("Your changes are lost if you don't save them.") + "\n" + qsTr("Keys: S save, D don't save, Esc cancel.");
             }
         }
         RowLayout {
@@ -72,6 +72,10 @@ Dialog {
             }
         }
     }
+
+    // Keys for the three answers, like KWrite's and Notepad++'s dialogs.
+    Shortcut { sequences: ["S", "Return"]; enabled: dlg.opened; onActivated: { dlg.close(); dlg.saveFrom(0); } }
+    Shortcut { sequences: ["D", "N"]; enabled: dlg.opened; onActivated: { dlg.close(); if (dlg.onDone) dlg.onDone(); } }
 
     // One after another, so a Save As dialog finishes before the next.
     function saveFrom(k) {

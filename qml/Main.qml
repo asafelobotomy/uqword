@@ -46,6 +46,13 @@ ApplicationWindow {
         win: win
         docs: docs
         editors: editors
+        disk: disk
+    }
+    DiskWatch {
+        id: disk
+        win: win
+        docs: docs
+        actions: actions
     }
 
     Component.onCompleted: actions.start()
@@ -71,6 +78,15 @@ ApplicationWindow {
             win: win
             docs: docs
             actions: actions
+        }
+
+        DiskBar {
+            Layout.fillWidth: true
+            visible: win.doc !== null && win.doc.conflict !== ""
+            kind: win.doc ? win.doc.conflict : ""
+            name: win.doc ? win.doc.name : ""
+            onReload: disk.reload(win.current, false)
+            onKeep: disk.keep(win.current)
         }
 
         FormatBar {

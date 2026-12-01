@@ -30,6 +30,11 @@ label = "Shade the current line"
 keywords = ["current line", "cursor line", "highlight"]
 
 [[setting]]
+id = "show_whitespace"
+label = "Show spaces, tabs and line ends"
+keywords = ["whitespace", "invisible", "tabs", "spaces", "line endings", "pilcrow"]
+
+[[setting]]
 id = "markdown_preview"
 label = "Markdown preview"
 keywords = ["preview", "markdown", "formatted", "side by side"]
@@ -109,14 +114,14 @@ id = "config-set"
 argv = ["/usr/bin/uqword", "config", "set"]
 output = "text"
 timeout_ms = 8000
-args = [{ name = "key", pattern = "^(word_wrap|line_numbers|highlight_line|markdown_preview|indent|tab_width|auto_indent|auto_pairs|trim_trailing|final_newline|restore_session|notes)$" }, { name = "value", pattern = "^(true|false|auto|on|off|spaces|tabs|2|4|8|~?/[A-Za-z0-9 ._+@'()/-]{0,300})$" }]
+args = [{ name = "key", pattern = "^(word_wrap|line_numbers|highlight_line|show_whitespace|markdown_preview|indent|tab_width|auto_indent|auto_pairs|trim_trailing|final_newline|restore_session|notes)$" }, { name = "value", pattern = "^(true|false|auto|on|off|spaces|tabs|2|4|8|~?/[A-Za-z0-9 ._+@'()/-]{0,300})$" }]
 
 [[command]]
 id = "config-reset"
 argv = ["/usr/bin/uqword", "config", "reset"]
 output = "text"
 timeout_ms = 8000
-args = [{ name = "key", pattern = "^(word_wrap|line_numbers|highlight_line|markdown_preview|indent|tab_width|auto_indent|auto_pairs|trim_trailing|final_newline|restore_session|notes)$" }]
+args = [{ name = "key", pattern = "^(word_wrap|line_numbers|highlight_line|show_whitespace|markdown_preview|indent|tab_width|auto_indent|auto_pairs|trim_trailing|final_newline|restore_session|notes)$" }]
 
 # Sets uQword for every text, code and Markdown type in ~/.config/mimeapps.list, keeping other lines.
 [[command]]

@@ -16,6 +16,12 @@ takes the place of KWrite and Marknote on uQ.
 - **Editing helpers**: Tab and Shift+Tab indent lines, Enter keeps the indent, brackets and quotes
   close themselves, Ctrl+/ comments lines in the file's language, Ctrl+D duplicates and
   Alt+Up/Down moves lines.
+- **Lines menu**: sort A to Z or Z to A (2 before 10), remove duplicate or blank lines, remove
+  spaces at line ends, and UPPER, lower or Title case, on the selected lines or the whole file.
+  Show spaces, tabs and line ends from the menu.
+- **Files changed elsewhere**: a file another program changes reloads by itself. If you have
+  edits, a bar asks whether to reload or keep yours, and nothing is saved over the newer file
+  until you choose. Ctrl+Shift+T reopens a closed tab where you were.
 - **Markdown**: a formatting bar (headings, bold, italic, lists, check boxes, links, tables) and a
   live preview beside the text. Ctrl+Return ticks a check box.
 - **Notes** (Ctrl+Shift+N): a panel listing the Markdown and text files in a notes folder

@@ -40,6 +40,7 @@ qt_add_executable(uqword
     src/app.cpp src/app.h
     src/editorhelper.cpp src/editorhelper.h
     src/linenumbers.cpp src/linenumbers.h
+    src/whitespacemarks.cpp src/whitespacemarks.h
     src/instance.cpp src/instance.h
 )
 
@@ -69,10 +70,13 @@ qt_add_qml_module(uqword
         qml/StartView.qml
         qml/StatusBar.qml
         qml/Theme.qml
+        qml/DiskBar.qml
+        qml/DiskWatch.qml
         qml/Toast.qml
         qml/ThemedSwitch.qml
         qml/TopBar.qml
         qml/UqThemeBase.qml
+        qml/lines.js
         qml/logic.js
         qml/markdown.js
     RESOURCES

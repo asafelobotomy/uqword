@@ -25,6 +25,7 @@ const QList<Key> &keys()
          "Wrap long lines: auto wraps prose (text, Markdown) and leaves code unwrapped."},
         {"line_numbers", "bool", true, {}, {}, "Show line numbers beside the text."},
         {"highlight_line", "bool", true, {}, {}, "Shade the line the cursor is on."},
+        {"show_whitespace", "bool", false, {}, {}, "Show spaces as dots, tabs as arrows and line ends as ¶."},
         {"auto_indent", "bool", true, {}, {}, "Start a new line at the indent of the one above."},
         {"auto_pairs", "bool", true, {}, {}, "Close brackets and quotes as you type them."},
         {"markdown_preview", "bool", true, {}, {}, "Show Markdown files formatted beside the text."},

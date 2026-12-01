@@ -63,6 +63,7 @@ Dialog {
             Choice { label: qsTr("Wrap long lines"); key: "word_wrap"; values: ["auto", "on", "off"]; names: [qsTr("Prose only"), qsTr("Always"), qsTr("Never")] }
             Switch2 { label: qsTr("Line numbers"); key: "line_numbers" }
             Switch2 { label: qsTr("Shade the current line"); key: "highlight_line" }
+            Switch2 { label: qsTr("Show spaces and line ends"); key: "show_whitespace" }
             Heading { text: qsTr("Typing") }
             Choice { label: qsTr("Tab key inserts"); key: "indent"; values: ["spaces", "tabs"]; names: [qsTr("Spaces"), qsTr("A tab")] }
             Choice { label: qsTr("Tab width"); key: "tab_width"; values: ["2", "4", "8"]; names: ["2", "4", "8"] }

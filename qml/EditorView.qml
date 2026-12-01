@@ -125,6 +125,20 @@ Item {
                     border.width: 1
                 }
             }
+            WhitespaceMarks {
+                // Only the part in view, so a long file doesn't make a huge painted image.
+                y: flick.contentY
+                width: parent.width
+                height: flick.height
+                visible: App.settings.show_whitespace === true
+                document: area.textDocument
+                originX: area.leftPadding
+                originY: area.topPadding
+                viewTop: flick.contentY
+                viewHeight: flick.height
+                font: area.font
+                color: Qt.alpha(Theme.textMuted, 0.6)
+            }
             background: null
             onTextChanged: view.edited()
             Keys.onPressed: event => keys.handle(event)

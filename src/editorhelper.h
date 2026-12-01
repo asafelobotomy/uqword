@@ -35,7 +35,6 @@ public:
 
     /// Colours the whole document again.
     Q_INVOKABLE void rehighlight();
-    /// Lays every line out again (and so redraws it).
     /// Replaces [start, end) with `text` as one undo step.
     Q_INVOKABLE void replaceRange(int start, int end, const QString &text);
     /// Every match as [start, length, start, length...], at most 100000. `opts`: {caseSensitive,

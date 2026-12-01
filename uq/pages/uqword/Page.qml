@@ -178,6 +178,7 @@ SettingsPage {
             }
             Toggle { key: "line_numbers"; label: "Line numbers" }
             Toggle { key: "highlight_line"; label: "Shade the current line" }
+            Toggle { key: "show_whitespace"; label: "Show spaces, tabs and line ends" }
             Toggle { key: "markdown_preview"; label: "Show Markdown formatted beside the text" }
         }
 
@@ -214,8 +215,8 @@ SettingsPage {
             }
             UqLabel {
                 visible: text !== ""
-                text: ["word_wrap", "line_numbers", "highlight_line", "markdown_preview", "indent", "tab_width",
-                       "auto_indent", "auto_pairs", "trim_trailing", "final_newline", "restore_session"]
+                text: ["word_wrap", "line_numbers", "highlight_line", "show_whitespace", "markdown_preview", "indent",
+                       "tab_width", "auto_indent", "auto_pairs", "trim_trailing", "final_newline", "restore_session"]
                       .map(k => page.notes[k] || "").filter(t => t !== "")[0] || ""
                 color: page.errorColor
                 wrapMode: Text.Wrap

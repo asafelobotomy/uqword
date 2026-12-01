@@ -4,13 +4,16 @@ import Uqword
 import "logic.js" as Logic
 
 // Opening, saving and closing documents, and the session. The documents are `docs` (one
-// ListModel row each: uid, path, name, language, encoding, eol, readOnly, modified, draft); their
-// text lives in the editors.
+// ListModel row each: uid, path, name, language, encoding, eol, readOnly, modified, draft, and
+// stamp and conflict for DiskWatch); their text lives in the editors.
 Item {
     id: act
     property var win
     property ListModel docs
     property Repeater editors
+    property var disk
+    /// Files closed this run, newest last, for Reopen closed tab: {path, cursor}.
+    property var closed: []
 
     property var pending: ({})   // uid -> {text, cursor, line} for an editor about to load
     property int uidSeq: 0
@@ -34,8 +37,10 @@ Item {
         const uid = "d" + (++uidSeq);
         pending[uid] = { text: text || "", cursor: cursor || 0, line: line || 0 };
         docs.append(Object.assign({ uid: uid, path: "", name: "", language: "", encoding: "UTF-8",
-                                    eol: "LF", readOnly: false, modified: false, draft: "" }, row));
+                                    eol: "LF", readOnly: false, modified: false, draft: "",
+                                    stamp: "", conflict: "" }, row));
         win.current = docs.count - 1;
+        disk.sync();
         return docs.count - 1;
     }
 
@@ -100,7 +105,7 @@ Item {
                 continue;
             }
             add({ path: r.path, name: r.name, language: r.language, encoding: r.encoding, eol: r.eol,
-                  readOnly: r.readOnly }, r.text, cursor, line);
+                  readOnly: r.readOnly, stamp: r.stamp }, r.text, cursor, line);
             if (App.exists(r.path))
                 App.addRecent(r.path);
         }
@@ -133,6 +138,10 @@ Item {
         const d = docs.get(i);
         if (!d.path || d.readOnly)
             return saveAs(i, then);
+        if (!disk.safeToSave(i)) {
+            if (then) then(false);
+            return;
+        }
         const ed = editorAt(i);
         const e = App.writeFile(d.path, ed.area.text, d.encoding, d.eol);
         if (e !== "") {
@@ -142,6 +151,7 @@ Item {
         }
         ed.area.textDocument.modified = false;
         docs.setProperty(i, "draft", "");
+        disk.saved(i);
         if (then) then(true);
     }
 
@@ -175,6 +185,8 @@ Item {
         docs.setProperty(i, "path", path);
         docs.setProperty(i, "name", path.split("/").pop());
         docs.setProperty(i, "readOnly", false);
+        docs.setProperty(i, "stamp", "");
+        docs.setProperty(i, "conflict", "");
         const lang = App.languageFor(path, ed.area.text.split("\n")[0]);
         if (lang !== "" || docs.get(i).language === "")
             docs.setProperty(i, "language", lang);
@@ -211,7 +223,11 @@ Item {
     }
     function remove(i) {
         const was = win.current;
+        const d = docs.get(i), ed = editorAt(i);
+        if (d.path)
+            closed = closed.filter(c => c.path !== d.path).concat([{ path: d.path, cursor: ed ? ed.area.cursorPosition : 0 }]).slice(-20);
         docs.remove(i);
+        disk.sync();
         if (docs.count === 0)
             win.current = -1;
         else if (was >= docs.count || i < was)
@@ -219,6 +235,17 @@ Item {
         else
             win.current = Math.min(was, docs.count - 1);
         saveSoon.restart();
+    }
+
+    /// Opens the file closed last (Ctrl+Shift+T), where its cursor was.
+    function reopenClosed() {
+        while (closed.length > 0) {
+            const c = closed[closed.length - 1];
+            closed = closed.slice(0, -1);
+            if (App.exists(c.path))
+                return openFiles([c.path], 0, c.cursor);
+        }
+        win.say(qsTr("No closed tabs to reopen"));
     }
 
     function quit(event) {

@@ -54,6 +54,11 @@ public:
     /// Saves with the document's encoding and line endings and the save settings. "" when saved.
     Q_INVOKABLE QString writeFile(const QString &pathOrUrl, const QString &text,
                                   const QString &encoding, const QString &eol);
+    /// What the file on disk is now ("modified-ms:size"), "" when it's gone: a document keeps the
+    /// one it was read or saved at, and a different one means something else changed the file.
+    Q_INVOKABLE QString stamp(const QString &path) const;
+    /// The open files to watch; `diskChanged` fires when one changes or goes.
+    Q_INVOKABLE void watchFiles(const QStringList &paths);
     /// The syntax definition's name for a file (by name, then by its first line), "" for none.
     Q_INVOKABLE QString languageFor(const QString &path, const QString &firstLine = QString()) const;
     Q_INVOKABLE QVariantMap commentMarkers(const QString &language) const;
@@ -88,6 +93,7 @@ signals:
     void syntaxReloaded();
     /// Another `uqword FILE` while this window runs.
     void openRequested(const QStringList &files, int line);
+    void diskChanged(const QString &path);
 
 private:
     void loadSettings();
@@ -97,6 +103,7 @@ private:
     Session m_session;
     uqtheme::Watcher m_theme{tokensPath()};
     QFileSystemWatcher m_configWatch;
+    QFileSystemWatcher m_fileWatch;
     KSyntaxHighlighting::Repository m_repo;
     QString m_syntaxDir;
     QVariantMap m_settings;

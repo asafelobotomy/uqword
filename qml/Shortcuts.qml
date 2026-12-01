@@ -2,6 +2,7 @@ import QtQuick
 import Uqword
 import "logic.js" as Logic
 import "markdown.js" as Md
+import "lines.js" as Lines
 
 // The window's keys. Editing keys that act on lines (comment, duplicate, move) and Markdown
 // formatting go through the current editor's `apply`, so each is one undo step.
@@ -63,6 +64,10 @@ Item {
     Shortcut { sequences: ["Ctrl+D"]; enabled: keys.canEdit; onActivated: keys.edit(Logic.duplicateLines) }
     Shortcut { sequences: ["Ctrl+Shift+K"]; enabled: keys.canEdit; onActivated: keys.edit(Logic.deleteLines) }
     Shortcut { sequences: ["Alt+Up"]; enabled: keys.canEdit; onActivated: keys.edit((t, s, e) => Logic.moveLines(t, s, e, -1)) }
+    Shortcut { sequences: ["Ctrl+U"]; enabled: keys.canEdit; onActivated: keys.edit((t, s, e) => Lines.changeCase(t, s, e, "upper")) }
+    Shortcut { sequences: ["Ctrl+Shift+U"]; enabled: keys.canEdit; onActivated: keys.edit((t, s, e) => Lines.changeCase(t, s, e, "lower")) }
+    Shortcut { sequences: ["F9"]; enabled: keys.canEdit; onActivated: keys.edit((t, s, e) => Lines.sortLines(t, s, e, false)) }
+    Shortcut { sequences: ["Ctrl+Shift+T"]; onActivated: keys.actions.reopenClosed() }
     Shortcut { sequences: ["Alt+Down"]; enabled: keys.canEdit; onActivated: keys.edit((t, s, e) => Logic.moveLines(t, s, e, 1)) }
 
     Shortcut { sequences: [StandardKey.Bold]; enabled: keys.canEdit; onActivated: keys.md((t, s, e) => Md.wrap(t, s, e, "**")) }

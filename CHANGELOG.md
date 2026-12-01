@@ -9,5 +9,11 @@ First release: uQ's text editor, replacing KWrite and Marknote.
 - Markdown formatting bar and live preview; a Notes panel over `~/Documents/Notes`.
 - Unsaved new documents kept as drafts between runs; open files restored.
 - Keeps each file's encoding and line endings; export to PDF or HTML.
+- A file changed by another program reloads by itself; with edits here, a bar asks whether to
+  reload or keep yours, and saving waits for that choice. A deleted file keeps its text.
+- Lines menu: sort (numbers in number order), remove duplicates, remove spaces at line ends,
+  remove blank lines, upper, lower and title case (Ctrl+U, Ctrl+Shift+U, F9).
+- Show spaces, tabs and line ends; reopen a closed tab (Ctrl+Shift+T); S and D keys in the
+  save-changes dialog.
 - `uqword config`, `default` and `notes` commands, and a Text editor page in uQ Settings.
 - Problem codes UQWORD-001 to 003 for uQ's Problems page.

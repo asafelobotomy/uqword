@@ -7,6 +7,7 @@
 
 #include <KSyntaxHighlighting/Definition>
 #include <QClipboard>
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -34,6 +35,12 @@ App::App(const QStringList &files, int line, QObject *parent)
     if (QFileInfo::exists(m_config.path()))
         m_configWatch.addPath(m_config.path());
     connect(&m_configWatch, &QFileSystemWatcher::fileChanged, this, &App::loadSettings);
+    // A save that replaces the file (ours too) drops it from the watch: watch it again.
+    connect(&m_fileWatch, &QFileSystemWatcher::fileChanged, this, [this](const QString &path) {
+        if (QFileInfo::exists(path) && !m_fileWatch.files().contains(path))
+            m_fileWatch.addPath(path);
+        emit diskChanged(path);
+    });
     connect(&m_configWatch, &QFileSystemWatcher::directoryChanged, this, [this] {
         if (QFileInfo::exists(m_config.path()) && !m_configWatch.files().contains(m_config.path()))
             m_configWatch.addPath(m_config.path());
@@ -166,6 +173,7 @@ QVariantMap App::readFile(const QString &pathOrUrl, bool force)
             {"readOnly", l.readOnly},
             {"binary", l.binary},
             {"error", l.error},
+            {"stamp", stamp(path)},
             {"language", l.error.isEmpty() ? languageFor(path, l.text.section(u'\n', 0, 0)) : QString()}};
 }
 
@@ -184,6 +192,25 @@ QString App::writeFile(const QString &pathOrUrl, const QString &text, const QStr
     else
         addRecent(QFileInfo(path).absoluteFilePath());
     return e;
+}
+
+QString App::stamp(const QString &path) const
+{
+    const QFileInfo fi(path);
+    if (!fi.exists())
+        return QString();
+    return QStringLiteral("%1:%2").arg(fi.lastModified().toMSecsSinceEpoch()).arg(fi.size());
+}
+
+void App::watchFiles(const QStringList &paths)
+{
+    const QStringList now = m_fileWatch.files();
+    for (const QString &p : now)
+        if (!paths.contains(p))
+            m_fileWatch.removePath(p);
+    for (const QString &p : paths)
+        if (!p.isEmpty() && !now.contains(p) && QFileInfo::exists(p))
+            m_fileWatch.addPath(p);
 }
 
 QString App::setSetting(const QString &key, const QString &value)
