@@ -1,0 +1,78 @@
+#include "app.h"
+#include "cli.h"
+#include "instance.h"
+#include "uqdiag.h"
+
+#include <QCoreApplication>
+#include <QFileInfo>
+#include <QGuiApplication>
+#include <QIcon>
+#include <QQmlApplicationEngine>
+#include <QQuickStyle>
+#include <QQuickWindow>
+#include <QTextStream>
+#include <QUrl>
+
+int main(int argc, char **argv)
+{
+    // uQ's log format and crash records (uQ's native/uq-diag).
+    uqdiag::init("uqword", UQWORD_VERSION);
+    QStringList args;
+    for (int i = 1; i < argc; ++i)
+        args.append(QString::fromLocal8Bit(argv[i]));
+
+    if (uqword::isCliCommand(args)) {
+        QCoreApplication core(argc, argv);
+        QTextStream out(stdout), err(stderr);
+        return uqword::runCli(args, out, err);
+    }
+    // Options, then files; "--" ends options so a file may be called "config".
+    bool newWindow = false;
+    int line = 0;
+    QStringList files;
+    bool options = true;
+    for (int i = 0; i < args.size(); ++i) {
+        const QString &a = args.at(i);
+        if (options && a == QLatin1String("--")) {
+            options = false;
+        } else if (options && a == QLatin1String("--new-window")) {
+            newWindow = true;
+        } else if (options && (a == QLatin1String("--line") || a == QLatin1String("-l")) && i + 1 < args.size()) {
+            line = args.at(++i).toInt();
+        } else if (options && a.startsWith(u'+') && a.mid(1).toInt() > 0) {
+            line = a.mid(1).toInt();
+        } else {
+            files.append(a.startsWith(QLatin1String("file://")) ? QUrl(a).toLocalFile()
+                                                                 : QFileInfo(a).absoluteFilePath());
+        }
+    }
+
+    QGuiApplication gui(argc, argv);
+    QGuiApplication::setApplicationName(QStringLiteral("uqword"));
+    QGuiApplication::setApplicationDisplayName(QStringLiteral("uQword"));
+    QGuiApplication::setApplicationVersion(QStringLiteral(UQWORD_VERSION));
+    QGuiApplication::setDesktopFileName(QStringLiteral("io.github.asafelobotomy.uqword"));
+    QGuiApplication::setWindowIcon(QIcon::fromTheme(QStringLiteral("io.github.asafelobotomy.uqword"),
+                                                    QIcon(QStringLiteral(":/qt/qml/Uqword/icons/uqword.svg"))));
+    if (qEnvironmentVariableIsEmpty("QT_QUICK_CONTROLS_STYLE"))
+        QQuickStyle::setStyle(QStringLiteral("Basic"));
+
+    uqword::InstanceServer server;
+    if (!newWindow) {
+        if (uqword::forwardToRunning(files, line))
+            return 0;
+        server.listen();
+    }
+
+    uqword::App app(files, line);
+    QObject::connect(&server, &uqword::InstanceServer::openRequested, &app, &uqword::App::openRequested);
+
+    QQmlApplicationEngine engine;
+    QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &gui,
+                     [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
+    engine.loadFromModule("Uqword", "Main");
+    if (engine.rootObjects().isEmpty())
+        return 1;
+    app.setWindow(qobject_cast<QQuickWindow *>(engine.rootObjects().first()));
+    return QGuiApplication::exec();
+}

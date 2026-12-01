@@ -1,0 +1,175 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import Uqword
+import "logic.js" as Logic
+
+ApplicationWindow {
+    id: win
+    width: 1180
+    height: 760
+    minimumWidth: 520
+    minimumHeight: 320
+    visible: true
+    title: Logic.windowTitle(current >= 0 ? docs.get(current) : null)
+    color: Theme.bg
+
+    property int current: -1
+    property real zoom: 1
+    property bool notesOpen: false
+    readonly property Item editor: current >= 0 ? editors.itemAt(current) : null
+    readonly property var doc: current >= 0 && current < docs.count ? docs.get(current) : null
+
+    palette.window: Theme.surface
+    palette.windowText: Theme.text
+    palette.base: Theme.bg
+    palette.alternateBase: Theme.surface
+    palette.text: Theme.text
+    palette.button: Theme.surfaceAlt
+    palette.buttonText: Theme.text
+    palette.highlight: Theme.accent
+    palette.highlightedText: Theme.accentText
+    palette.light: Theme.overlay
+    palette.mid: Theme.border
+    palette.dark: Theme.border
+    palette.link: Theme.accent
+    palette.toolTipBase: Theme.overlay
+    palette.toolTipText: Theme.text
+    palette.placeholderText: Theme.textMuted
+    font.family: Theme.fontUi
+    font.pointSize: Theme.bodySize
+
+    ListModel { id: docs }
+
+    DocActions {
+        id: actions
+        win: win
+        docs: docs
+        editors: editors
+    }
+
+    Component.onCompleted: actions.start()
+    onClosing: close => actions.quit(close)
+    onCurrentChanged: if (editor) Qt.callLater(() => editor && editor.focusText())
+
+    Connections {
+        target: App
+        function onOpenRequested(files, line) {
+            actions.openFiles(files, line);
+            App.raise();
+        }
+    }
+
+    Shortcuts { win: win; actions: actions }
+
+    ColumnLayout {
+        anchors.fill: parent
+        spacing: 0
+
+        TopBar {
+            Layout.fillWidth: true
+            win: win
+            docs: docs
+            actions: actions
+        }
+
+        FormatBar {
+            Layout.fillWidth: true
+            visible: win.editor !== null && win.editor.isMarkdown && !win.editor.readOnly
+            editor: win.editor
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            spacing: 0
+
+            NotesPanel {
+                id: notes
+                visible: win.notesOpen
+                Layout.preferredWidth: 280
+                Layout.fillHeight: true
+                onOpenNote: path => actions.openFiles([path], 0)
+                onNewNote: title => actions.newNote(title)
+            }
+            Rectangle {
+                visible: win.notesOpen
+                Layout.fillHeight: true
+                implicitWidth: 1
+                color: Theme.border
+            }
+
+            StackLayout {
+                id: stack
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                visible: docs.count > 0
+                currentIndex: win.current
+
+                Repeater {
+                    id: editors
+                    model: docs
+                    delegate: EditorView {
+                        id: ed
+                        onEdited: actions.touched()
+                        Component.onCompleted: actions.attach(ed)
+                        Connections {
+                            target: ed.area.textDocument
+                            function onModifiedChanged() {
+                                if (ed.index < docs.count)
+                                    docs.setProperty(ed.index, "modified", ed.area.textDocument.modified);
+                            }
+                        }
+                    }
+                }
+            }
+
+            StartView {
+                visible: docs.count === 0
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                onNewDocument: actions.newDocument()
+                onOpenFile: actions.openDialog()
+                onOpenRecent: path => actions.openFiles([path], 0)
+                onShowNotes: win.notesOpen = true
+            }
+        }
+
+        FindBar {
+            id: findBar
+            Layout.fillWidth: true
+            editor: win.editor
+        }
+
+        StatusBar {
+            Layout.fillWidth: true
+            visible: win.editor !== null
+            win: win
+            actions: actions
+        }
+    }
+
+    function find(replace) { if (editor) findBar.open(replace, editor.area.selectedText); }
+    function findAgain(backward) { findBar.step(backward); }
+    function goToLine() { if (editor) goTo.open(); }
+    function pickLanguage() { if (editor) languages.open(); }
+    function toggleNotes() {
+        notesOpen = !notesOpen;
+        if (notesOpen)
+            notes.refresh();
+    }
+
+    GoToLine {
+        id: goTo
+        editor: win.editor
+    }
+    LanguagePicker {
+        id: languages
+        onPicked: name => actions.setLanguage(name)
+    }
+    SettingsDialog { id: settingsDialog }
+    function openSettings() { settingsDialog.open(); }
+
+    Toast { id: toast }
+    function say(text) { toast.show(text); }
+}

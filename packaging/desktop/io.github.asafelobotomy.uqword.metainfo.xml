@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.asafelobotomy.uqword</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>uQword</name>
+  <summary>Text editor and notes that follow the uQ theme</summary>
+  <description>
+    <p>uQword is a quick text editor for notes, plain text and code. It opens files in tabs with
+    line numbers, colours code in the uQ theme, finds and replaces (with regular expressions), and
+    keeps unsaved new documents as drafts between runs.</p>
+    <p>Markdown files get a formatting bar and a live preview, and the Notes panel lists the notes
+    in a folder you choose, so it doubles as a notes app.</p>
+  </description>
+  <launchable type="desktop-id">io.github.asafelobotomy.uqword.desktop</launchable>
+  <url type="homepage">https://github.com/asafelobotomy/uqword</url>
+  <developer id="io.github.asafelobotomy">
+    <name>asafelobotomy</name>
+  </developer>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-01">
+      <description><p>First release: tabs, code colours, find and replace, Markdown preview and the Notes panel.</p></description>
+    </release>
+  </releases>
+</component>

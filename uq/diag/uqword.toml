@@ -1,0 +1,25 @@
+# uQword's problem codes for uQ (`uqctl log`, `uqctl explain`, Settings › Problems). Installed as
+# /usr/share/uq/diag/uqword.toml. A code never changes meaning: set `retired = true` on one nothing
+# logs any more, and give a new problem the next number.
+app = "uqword"
+
+[[code]]
+id = "UQWORD-001"
+severity = "warn"
+title = "uQword couldn't open a file"
+means = "A file you opened couldn't be read: it may be gone, unreadable for your user, too big (over 64 MB), or not text. Nothing was changed."
+fix = "The logged line names the file and why. Check it exists and that you can read it (ls -l FILE)."
+
+[[code]]
+id = "UQWORD-002"
+severity = "error"
+title = "uQword couldn't save a file"
+means = "Saving failed, so the file on disk is as it was before. Your text is still open in uQword and kept as a draft until you close it."
+fix = "The logged line names the file and why. Usually the folder is read-only or the disk is full: free some space, or use Save as to pick another folder."
+
+[[code]]
+id = "UQWORD-003"
+severity = "warn"
+title = "Code shows without colours"
+means = "uQword found no syntax definitions, so code and Markdown show as plain text. Editing still works."
+fix = "Reinstall the syntax-highlighting package (KDE's KSyntaxHighlighting), which uQword depends on."
