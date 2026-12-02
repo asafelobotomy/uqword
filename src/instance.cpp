@@ -19,7 +19,7 @@ QString socketPath()
     return QStringLiteral("/tmp/uqword-%1.sock").arg(getuid());
 }
 
-bool forwardToRunning(const QStringList &files, int line)
+bool forwardToRunning(const QStringList &files, int line, bool wait)
 {
     QLocalSocket s;
     s.connectToServer(socketPath());
@@ -27,12 +27,17 @@ bool forwardToRunning(const QStringList &files, int line)
         return false;
     QByteArray data;
     QDataStream out(&data, QIODevice::WriteOnly);
-    out << files << qint32(line);
+    out << files << qint32(line) << wait;
     s.write(data);
     if (!s.waitForBytesWritten(1000))
         return false;
     // The window answers one byte once it has the files.
-    return s.waitForReadyRead(3000) && s.read(1) == "k";
+    if (!s.waitForReadyRead(3000) || s.read(1) != "k")
+        return false;
+    // Then, for --wait, a "d" (or the window going away) when the files are closed.
+    while (wait && s.state() == QLocalSocket::ConnectedState && s.bytesAvailable() == 0)
+        s.waitForReadyRead(-1);
+    return true;
 }
 
 InstanceServer::InstanceServer(QObject *parent) : QObject(parent)
@@ -45,15 +50,37 @@ InstanceServer::InstanceServer(QObject *parent) : QObject(parent)
                 QDataStream in(c->readAll());
                 QStringList files;
                 qint32 line = 0;
+                bool wait = false;
                 in >> files >> line;
                 if (in.status() != QDataStream::Ok || files.size() > 1000)
                     return;
+                in >> wait;
                 c->write("k");
                 c->flush();
+                if (wait && in.status() == QDataStream::Ok && !files.isEmpty()) {
+                    m_waiting.insert(c, QSet<QString>(files.begin(), files.end()));
+                    connect(c, &QLocalSocket::disconnected, this, [this, c] { m_waiting.remove(c); });
+                }
                 emit openRequested(files, line);
             });
         }
     });
+}
+
+void InstanceServer::fileClosed(const QString &path)
+{
+    for (auto it = m_waiting.begin(); it != m_waiting.end();) {
+        it->remove(path);
+        if (!it->isEmpty()) {
+            ++it;
+            continue;
+        }
+        QLocalSocket *c = it.key();
+        it = m_waiting.erase(it);
+        c->write("d");
+        c->flush();
+        c->disconnectFromServer();
+    }
 }
 
 bool InstanceServer::listen()

@@ -135,6 +135,7 @@ ApplicationWindow {
                     delegate: EditorView {
                         id: ed
                         onEdited: session.touched()
+                        onCommand: n => win.modalCommand(ed.index, n)
                         Component.onCompleted: actions.attach(ed)
                         Connections {
                             target: ed.area.textDocument
@@ -164,6 +165,10 @@ ApplicationWindow {
             editor: win.editor
         }
 
+        NanoBar {
+            Layout.fillWidth: true
+            visible: win.editor !== null && App.settings.keys === "nano" && win.editor.modal.nanoHelp
+        }
         StatusBar {
             Layout.fillWidth: true
             visible: win.editor !== null
@@ -195,4 +200,22 @@ ApplicationWindow {
 
     Toast { id: toast }
     function say(text) { toast.show(text); }
+    /// What Vim's : commands and nano's keys ask the window for.
+    function modalCommand(i, name) {
+        switch (name) {
+        case "save": return actions.save(i);
+        case "close": return actions.close(i);
+        case "closeForce": return actions.remove(i);
+        case "saveClose": return actions.save(i, ok => { if (ok) actions.close(i); });
+        case "saveAll": return actions.saveAll();
+        case "saveQuit": actions.saveAll(); return win.close();
+        case "quit": return win.close();
+        case "find": return find(false);
+        case "replace": return find(true);
+        case "goToLine": return goToLine();
+        case "open": return actions.openDialog();
+        case "where": return editor && say(qsTr("Line %1 of %2, column %3").arg(editor.line + 1)
+                                           .arg(editor.helper.lineCount).arg(editor.column + 1));
+        }
+    }
 }

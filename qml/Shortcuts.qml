@@ -12,6 +12,8 @@ Item {
     property var actions
     readonly property var ed: win.editor
     readonly property bool canEdit: ed !== null && !ed.readOnly
+    /// nano keys (setting `keys`) use Ctrl+O, W, U, K, G and / themselves (ModalKeys.qml).
+    readonly property bool nano: App.settings.keys === "nano"
 
     function edit(f) {
         if (!canEdit)
@@ -25,11 +27,11 @@ Item {
     }
 
     Shortcut { sequences: [StandardKey.New]; onActivated: keys.actions.newDocument() }
-    Shortcut { sequences: [StandardKey.Open]; onActivated: keys.actions.openDialog() }
+    Shortcut { sequences: [StandardKey.Open]; enabled: !keys.nano; onActivated: keys.actions.openDialog() }
     Shortcut { sequences: [StandardKey.Save]; enabled: keys.ed !== null; onActivated: keys.actions.save(keys.win.current) }
     Shortcut { sequences: ["Ctrl+Shift+S"]; enabled: keys.ed !== null; onActivated: keys.actions.saveAs(keys.win.current) }
     Shortcut { sequences: ["Ctrl+Alt+S"]; onActivated: keys.actions.saveAll() }
-    Shortcut { sequences: ["Ctrl+W", "Ctrl+F4"]; enabled: keys.ed !== null; onActivated: keys.actions.close(keys.win.current) }
+    Shortcut { sequences: keys.nano ? ["Ctrl+F4"] : ["Ctrl+W", "Ctrl+F4"]; enabled: keys.ed !== null; onActivated: keys.actions.close(keys.win.current) }
     Shortcut { sequences: [StandardKey.Quit]; onActivated: keys.win.close() }
     Shortcut {
         sequences: ["Ctrl+Tab", "Ctrl+PgDown"]
@@ -45,7 +47,7 @@ Item {
     Shortcut { sequences: ["Ctrl+H", StandardKey.Replace]; onActivated: keys.win.find(true) }
     Shortcut { sequences: [StandardKey.FindNext, "F3"]; onActivated: keys.win.findAgain(false) }
     Shortcut { sequences: [StandardKey.FindPrevious, "Shift+F3"]; onActivated: keys.win.findAgain(true) }
-    Shortcut { sequences: ["Ctrl+G"]; onActivated: keys.win.goToLine() }
+    Shortcut { sequences: ["Ctrl+G"]; enabled: !keys.nano; onActivated: keys.win.goToLine() }
     Shortcut { sequences: ["Ctrl+Shift+L"]; onActivated: keys.win.pickLanguage() }
     Shortcut { sequences: ["Ctrl+Shift+N"]; onActivated: keys.win.toggleNotes() }
     Shortcut { sequences: [StandardKey.ZoomIn, "Ctrl+="]; onActivated: keys.win.zoom = Math.min(3, keys.win.zoom + 0.1) }
@@ -55,7 +57,7 @@ Item {
 
     Shortcut {
         sequences: ["Ctrl+/"]
-        enabled: keys.canEdit
+        enabled: keys.canEdit && !keys.nano
         onActivated: {
             const m = App.commentMarkers(keys.ed.language);
             keys.edit((t, s, e) => Logic.toggleComment(t, s, e, m.line || ""));
@@ -64,7 +66,7 @@ Item {
     Shortcut { sequences: ["Ctrl+D"]; enabled: keys.canEdit; onActivated: keys.edit(Logic.duplicateLines) }
     Shortcut { sequences: ["Ctrl+Shift+K"]; enabled: keys.canEdit; onActivated: keys.edit(Logic.deleteLines) }
     Shortcut { sequences: ["Alt+Up"]; enabled: keys.canEdit; onActivated: keys.edit((t, s, e) => Logic.moveLines(t, s, e, -1)) }
-    Shortcut { sequences: ["Ctrl+U"]; enabled: keys.canEdit; onActivated: keys.edit((t, s, e) => Lines.changeCase(t, s, e, "upper")) }
+    Shortcut { sequences: ["Ctrl+U"]; enabled: keys.canEdit && !keys.nano; onActivated: keys.edit((t, s, e) => Lines.changeCase(t, s, e, "upper")) }
     Shortcut { sequences: ["Ctrl+Shift+U"]; enabled: keys.canEdit; onActivated: keys.edit((t, s, e) => Lines.changeCase(t, s, e, "lower")) }
     Shortcut { sequences: ["F9"]; enabled: keys.canEdit; onActivated: keys.edit((t, s, e) => Lines.sortLines(t, s, e, false)) }
     Shortcut { sequences: ["Ctrl+Shift+T"]; onActivated: keys.actions.reopenClosed() }
@@ -72,7 +74,7 @@ Item {
 
     Shortcut { sequences: [StandardKey.Bold]; enabled: keys.canEdit; onActivated: keys.md((t, s, e) => Md.wrap(t, s, e, "**")) }
     Shortcut { sequences: [StandardKey.Italic]; enabled: keys.canEdit; onActivated: keys.md((t, s, e) => Md.wrap(t, s, e, "*")) }
-    Shortcut { sequences: ["Ctrl+K"]; enabled: keys.canEdit; onActivated: keys.md(Md.link) }
+    Shortcut { sequences: ["Ctrl+K"]; enabled: keys.canEdit && !keys.nano; onActivated: keys.md(Md.link) }
     Shortcut { sequences: ["Ctrl+Return"]; enabled: keys.canEdit; onActivated: keys.md((t, s, e, p) => Md.toggleCheck(t, p)) }
     Shortcut { sequences: ["Ctrl+1"]; enabled: keys.canEdit; onActivated: keys.md((t, s, e) => Md.prefixLines(t, s, e, "# ")) }
     Shortcut { sequences: ["Ctrl+2"]; enabled: keys.canEdit; onActivated: keys.md((t, s, e) => Md.prefixLines(t, s, e, "## ")) }

@@ -205,11 +205,13 @@ Item {
     }
     function remove(i) {
         const was = win.current;
-        const d = docs.get(i), ed = editorAt(i);
-        if (d.path)
-            closed = closed.filter(c => c.path !== d.path).concat([{ path: d.path, cursor: ed ? ed.area.cursorPosition : 0 }]).slice(-20);
+        const path = docs.get(i).path, ed = editorAt(i);
+        if (path)
+            closed = closed.filter(c => c.path !== path).concat([{ path: path, cursor: ed ? ed.area.cursorPosition : 0 }]).slice(-20);
         docs.remove(i);
         disk.sync();
+        if (path)
+            App.closedFile(path);
         if (docs.count === 0)
             win.current = -1;
         else if (was >= docs.count || i < was)

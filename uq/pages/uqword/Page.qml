@@ -187,6 +187,13 @@ SettingsPage {
             iconName: "input-keyboard"
 
             Pick {
+                key: "keys"
+                label: "Editing keys"
+                values: Logic.KEYS
+                names: Logic.KEYS_LABELS
+                HelpTip { tip: "Vim: modes, motions and : commands (Esc, i, :w). nano: Ctrl+K cuts a line, Ctrl+U pastes, Ctrl+O saves." }
+            }
+            Pick {
                 key: "indent"
                 label: "Tab key inserts"
                 values: Logic.INDENT
@@ -223,7 +230,7 @@ SettingsPage {
             }
             UqLabel {
                 visible: text !== ""
-                text: ["word_wrap", "line_numbers", "highlight_line", "show_whitespace", "markdown_preview", "indent",
+                text: ["keys", "word_wrap", "line_numbers", "highlight_line", "show_whitespace", "markdown_preview", "indent",
                        "tab_width", "auto_indent", "auto_pairs", "trim_trailing", "final_newline", "autosave", "startup"]
                       .map(k => page.notes[k] || "").filter(t => t !== "")[0] || ""
                 color: page.errorColor

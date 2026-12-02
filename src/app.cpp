@@ -316,4 +316,11 @@ void App::raise()
 
 void App::copyText(const QString &text) const { QGuiApplication::clipboard()->setText(text); }
 
+void App::closedFile(const QString &path)
+{
+    emit fileClosed(path);
+    if (m_waitFiles.remove(path) && m_waitFiles.isEmpty() && m_window)
+        m_window->close();
+}
+
 } // namespace uqword

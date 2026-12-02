@@ -65,6 +65,8 @@ Dialog {
             Switch2 { label: qsTr("Shade the current line"); key: "highlight_line" }
             Switch2 { label: qsTr("Show spaces and line ends"); key: "show_whitespace" }
             Heading { text: qsTr("Typing") }
+            Choice { label: qsTr("Editing keys"); key: "keys"; values: ["standard", "vim", "nano"]; names: [qsTr("Standard"), qsTr("Vim"), qsTr("nano")] }
+            Hint { text: qsTr("Vim: Esc for commands, i to type, :w to save. nano: Ctrl+K cuts a line, Ctrl+U pastes, Ctrl+O saves, Ctrl+G shows the keys.") }
             Choice { label: qsTr("Tab key inserts"); key: "indent"; values: ["spaces", "tabs"]; names: [qsTr("Spaces"), qsTr("A tab")] }
             Choice { label: qsTr("Tab width"); key: "tab_width"; values: ["2", "4", "8"]; names: ["2", "4", "8"] }
             Switch2 { label: qsTr("Keep the indent on a new line"); key: "auto_indent" }

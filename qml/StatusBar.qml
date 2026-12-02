@@ -35,6 +35,15 @@ Rectangle {
         anchors.rightMargin: 6
         spacing: 4
 
+        // Vim's mode, or the : and / line being typed.
+        Small {
+            visible: text !== ""
+            text: bar.ed ? bar.ed.modal.status : ""
+            color: Theme.accent
+            font.weight: Font.DemiBold
+            font.family: Theme.fontMono
+            Layout.rightMargin: 8
+        }
         Small {
             text: bar.ed ? Logic.position(bar.ed.line, bar.ed.column,
                                           Math.abs(bar.ed.area.selectionEnd - bar.ed.area.selectionStart)) : ""

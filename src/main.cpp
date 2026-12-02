@@ -27,7 +27,7 @@ int main(int argc, char **argv)
         return uqword::runCli(args, out, err);
     }
     // Options, then files; "--" ends options so a file may be called "config".
-    bool newWindow = false;
+    bool newWindow = false, wait = false;
     int line = 0;
     QStringList files;
     bool options = true;
@@ -37,6 +37,8 @@ int main(int argc, char **argv)
             options = false;
         } else if (options && a == QLatin1String("--new-window")) {
             newWindow = true;
+        } else if (options && (a == QLatin1String("--wait") || a == QLatin1String("-w"))) {
+            wait = true;
         } else if (options && (a == QLatin1String("--line") || a == QLatin1String("-l")) && i + 1 < args.size()) {
             line = args.at(++i).toInt();
         } else if (options && a.startsWith(u'+') && a.mid(1).toInt() > 0) {
@@ -59,13 +61,16 @@ int main(int argc, char **argv)
 
     uqword::InstanceServer server;
     if (!newWindow) {
-        if (uqword::forwardToRunning(files, line))
+        if (uqword::forwardToRunning(files, line, wait))
             return 0;
         server.listen();
     }
 
     uqword::App app(files, line);
     QObject::connect(&server, &uqword::InstanceServer::openRequested, &app, &uqword::App::openRequested);
+    QObject::connect(&app, &uqword::App::fileClosed, &server, &uqword::InstanceServer::fileClosed);
+    if (wait)
+        app.waitFor(files);
 
     QQmlApplicationEngine engine;
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &gui,

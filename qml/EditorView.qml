@@ -17,6 +17,7 @@ Item {
 
     readonly property alias area: area
     readonly property alias helper: helper
+    readonly property alias modal: modal
     readonly property bool isMarkdown: language === "Markdown"
     readonly property bool wrapping: App.settings.word_wrap === "on"
                                      || (App.settings.word_wrap === "auto" && (language === "" || isMarkdown))
@@ -28,6 +29,8 @@ Item {
     readonly property int column: helper.columnOf(area.cursorPosition)
 
     signal edited()
+    /// A window action asked for by Vim or nano keys: save, close, find, goToLine...
+    signal command(string name)
 
     function apply(e) {
         if (!e)
@@ -141,7 +144,17 @@ Item {
             }
             background: null
             onTextChanged: view.edited()
-            Keys.onPressed: event => keys.handle(event)
+            Keys.onPressed: event => {
+                if (modal.handle(event))
+                    event.accepted = true;
+                else
+                    keys.handle(event);
+            }
+            // Vim's normal and visual modes show a block on the character.
+            cursorDelegate: Rectangle {
+                width: modal.block ? fontMetrics.averageCharacterWidth : 2
+                color: modal.block ? Qt.alpha(Theme.accent, 0.45) : Theme.accent
+            }
         }
     }
 
@@ -153,6 +166,11 @@ Item {
     EditorKeys {
         id: keys
         view: view
+    }
+    ModalKeys {
+        id: modal
+        view: view
+        onCommand: n => view.command(n)
     }
 
     Rectangle {

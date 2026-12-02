@@ -10,6 +10,7 @@
 #include <QFileSystemWatcher>
 #include <QObject>
 #include <QPointer>
+#include <QSet>
 #include <QQuickWindow>
 #include <QVariantList>
 #include <QVariantMap>
@@ -85,6 +86,10 @@ public:
     Q_INVOKABLE QVariantMap takeInitial();
     Q_INVOKABLE void raise();
     Q_INVOKABLE void copyText(const QString &text) const;
+    /// A tab for `path` was closed (for `uqword --wait`).
+    Q_INVOKABLE void closedFile(const QString &path);
+    /// This window was started with --wait on these files: it closes when they are all closed.
+    void waitFor(const QStringList &files) { m_waitFiles = QSet<QString>(files.begin(), files.end()); }
 
 signals:
     void settingsChanged();
@@ -94,6 +99,7 @@ signals:
     /// Another `uqword FILE` while this window runs.
     void openRequested(const QStringList &files, int line);
     void diskChanged(const QString &path);
+    void fileClosed(const QString &path);
 
 private:
     void loadSettings();
@@ -108,6 +114,7 @@ private:
     QString m_syntaxDir;
     QVariantMap m_settings;
     QStringList m_initial;
+    QSet<QString> m_waitFiles;
     int m_initialLine = 0;
     bool m_isDefault = false;
     QPointer<QQuickWindow> m_window;

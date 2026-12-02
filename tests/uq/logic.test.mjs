@@ -39,7 +39,7 @@ test("manifest: the key pattern names every key the page sets", () => {
 test("manifest: the value pattern takes what the page sends and nothing that starts with -", () => {
   const set = manifest.command.find((c) => c.id === "config-set");
   const value = new RegExp(set.args[1].pattern);
-  for (const ok of ["true", "false", ...L.WRAP, ...L.INDENT, ...L.TAB_WIDTHS, ...L.AUTOSAVE, ...L.STARTUP, "~/Notes", "/data/My Notes"])
+  for (const ok of ["true", "false", ...L.WRAP, ...L.INDENT, ...L.TAB_WIDTHS, ...L.AUTOSAVE, ...L.STARTUP, ...L.KEYS, "~/Notes", "/data/My Notes"])
     assert.ok(value.test(ok), ok);
   for (const bad of ["-rf", "3", "on;rm", "relative/dir", "~/a\nb"])
     assert.ok(!value.test(bad), bad);

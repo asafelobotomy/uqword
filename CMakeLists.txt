@@ -73,6 +73,12 @@ qt_add_qml_module(uqword
         qml/DiskBar.qml
         qml/DiskWatch.qml
         qml/SessionKeeper.qml
+        qml/ModalKeys.qml
+        qml/NanoBar.qml
+        qml/vim.js
+        qml/vimops.js
+        qml/vimmotion.js
+        qml/nano.js
         qml/Toast.qml
         qml/ThemedSwitch.qml
         qml/TopBar.qml

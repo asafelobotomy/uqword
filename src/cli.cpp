@@ -15,6 +15,8 @@ static const char *kUsage =
     "Usage:\n"
     "  uqword [--line N] [FILE]...     open files (a missing one is created when saved)\n"
     "  uqword --new-window [FILE]...   in a new window, not the open one\n"
+    "  uqword --wait FILE...           return once the files are closed (git's or a\n"
+    "                                  terminal's editor: EDITOR=\"uqword --wait\")\n"
     "  uqword config show [--json]     every setting with its value and default\n"
     "  uqword config set KEY VALUE     change one setting\n"
     "  uqword config reset KEY         back to the default\n"
