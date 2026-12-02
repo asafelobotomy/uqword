@@ -22,6 +22,8 @@ class EditorHelper : public QObject {
     /// A syntax definition's name ("Markdown", "C++"...); "" for plain text.
     Q_PROPERTY(QString language READ language WRITE setLanguage NOTIFY languageChanged)
     Q_PROPERTY(int lineCount READ lineCount NOTIFY lineCountChanged)
+    /// Code colours on (false for rich text, whose own colours they would cover).
+    Q_PROPERTY(bool syntax READ syntax WRITE setSyntax NOTIFY syntaxChanged)
 
 public:
     explicit EditorHelper(QObject *parent = nullptr);
@@ -32,6 +34,8 @@ public:
     QString language() const { return m_language; }
     void setLanguage(const QString &name);
     int lineCount() const;
+    bool syntax() const { return m_syntax; }
+    void setSyntax(bool on);
 
     /// Colours the whole document again.
     Q_INVOKABLE void rehighlight();
@@ -65,6 +69,7 @@ signals:
     void documentChanged();
     void languageChanged();
     void lineCountChanged();
+    void syntaxChanged();
 
 private:
     void applyDefinition();
@@ -72,6 +77,7 @@ private:
     KSyntaxHighlighting::SyntaxHighlighter *m_highlighter = nullptr;
     QString m_language;
     int m_lastLineCount = 0;
+    bool m_syntax = true;
 };
 
 } // namespace uqword

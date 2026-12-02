@@ -27,7 +27,7 @@ Item {
                 restoreFile(d, unsaved);
             else
                 actions.add({ name: d.title || Logic.untitledName(actions.names()), language: d.language || "",
-                              draft: d.draft || "" }, d.text, d.cursor);
+                              draft: d.draft || "", rich: d.rich === true }, d.text, d.cursor);
         }
         if (docs.count > 0)
             win.current = Math.max(0, Math.min(s.current || 0, docs.count - 1));
@@ -43,7 +43,7 @@ Item {
         if (!App.exists(d.path)) {
             if (unsaved)
                 actions.add({ path: d.path, name: d.path.split("/").pop(), language: d.language || "",
-                              draft: d.draft || "x", conflict: "gone" }, d.text, d.cursor);
+                              draft: d.draft || "x", conflict: "gone", rich: d.rich === true }, d.text, d.cursor);
             return;
         }
         if (!unsaved)
@@ -53,7 +53,7 @@ Item {
             return;
         const same = r.text === d.text;
         actions.add({ path: r.path, name: r.name, language: r.language, encoding: r.encoding, eol: r.eol,
-                      readOnly: r.readOnly, stamp: r.stamp, draft: same ? "" : (d.draft || "x"),
+                      readOnly: r.readOnly, stamp: r.stamp, draft: same ? "" : (d.draft || "x"), rich: r.rich === true,
                       conflict: same ? "" : "recovered" }, d.text, d.cursor);
     }
 
@@ -65,6 +65,8 @@ Item {
             if (!ed || (clean && !reopen))
                 continue;
             const row = { cursor: ed.area.cursorPosition, language: d.language };
+            if (d.rich)
+                row.rich = true;
             if (d.path) {
                 row.path = d.path;
                 if (!clean && ed.area.textDocument.modified)

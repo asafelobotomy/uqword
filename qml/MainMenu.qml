@@ -25,6 +25,7 @@ Menu {
     }
 
     MenuItem { text: qsTr("New"); onTriggered: menu.actions.newDocument() }
+    MenuItem { text: qsTr("New document (formatted)"); onTriggered: menu.actions.newRichDocument() }
     MenuItem { text: qsTr("New note"); onTriggered: menu.actions.newNote("") }
     MenuItem { text: qsTr("Open…"); onTriggered: menu.actions.openDialog() }
     Menu {
@@ -59,7 +60,7 @@ Menu {
         MenuItem { text: qsTr("As PDF…"); onTriggered: menu.actions.exportDoc("pdf") }
         MenuItem {
             text: qsTr("As a web page…")
-            enabled: menu.ed !== null && menu.ed.isMarkdown
+            enabled: menu.ed !== null && (menu.ed.isMarkdown || menu.ed.isRich)
             onTriggered: menu.actions.exportDoc("html")
         }
     }

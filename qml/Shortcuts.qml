@@ -16,10 +16,17 @@ Item {
     readonly property bool nano: App.settings.keys === "nano"
 
     function edit(f) {
-        if (!canEdit)
+        if (!canEdit || ed.isRich)
             return;
         const a = ed.area;
         ed.apply(f(a.text, a.selectionStart, a.selectionEnd, a.cursorPosition));
+    }
+    /// Bold, italic, underline: formatting in a rich document, Markdown marks in a note.
+    function style(what, markdown) {
+        if (ed && ed.isRich)
+            ed.richHelper.toggle(ed.area.selectionStart, ed.area.selectionEnd, what);
+        else if (markdown)
+            md(markdown);
     }
     function md(f) {
         if (ed && ed.isMarkdown)
@@ -66,14 +73,15 @@ Item {
     Shortcut { sequences: ["Ctrl+D"]; enabled: keys.canEdit; onActivated: keys.edit(Logic.duplicateLines) }
     Shortcut { sequences: ["Ctrl+Shift+K"]; enabled: keys.canEdit; onActivated: keys.edit(Logic.deleteLines) }
     Shortcut { sequences: ["Alt+Up"]; enabled: keys.canEdit; onActivated: keys.edit((t, s, e) => Logic.moveLines(t, s, e, -1)) }
-    Shortcut { sequences: ["Ctrl+U"]; enabled: keys.canEdit && !keys.nano; onActivated: keys.edit((t, s, e) => Lines.changeCase(t, s, e, "upper")) }
+    Shortcut { sequences: ["Ctrl+U"]; enabled: keys.canEdit && !keys.nano && !keys.ed.isRich; onActivated: keys.edit((t, s, e) => Lines.changeCase(t, s, e, "upper")) }
     Shortcut { sequences: ["Ctrl+Shift+U"]; enabled: keys.canEdit; onActivated: keys.edit((t, s, e) => Lines.changeCase(t, s, e, "lower")) }
     Shortcut { sequences: ["F9"]; enabled: keys.canEdit; onActivated: keys.edit((t, s, e) => Lines.sortLines(t, s, e, false)) }
     Shortcut { sequences: ["Ctrl+Shift+T"]; onActivated: keys.actions.reopenClosed() }
     Shortcut { sequences: ["Alt+Down"]; enabled: keys.canEdit; onActivated: keys.edit((t, s, e) => Logic.moveLines(t, s, e, 1)) }
 
-    Shortcut { sequences: [StandardKey.Bold]; enabled: keys.canEdit; onActivated: keys.md((t, s, e) => Md.wrap(t, s, e, "**")) }
-    Shortcut { sequences: [StandardKey.Italic]; enabled: keys.canEdit; onActivated: keys.md((t, s, e) => Md.wrap(t, s, e, "*")) }
+    Shortcut { sequences: [StandardKey.Bold]; enabled: keys.canEdit; onActivated: keys.style("bold", (t, s, e) => Md.wrap(t, s, e, "**")) }
+    Shortcut { sequences: [StandardKey.Italic]; enabled: keys.canEdit; onActivated: keys.style("italic", (t, s, e) => Md.wrap(t, s, e, "*")) }
+    Shortcut { sequences: [StandardKey.Underline]; enabled: keys.canEdit && keys.ed.isRich; onActivated: keys.style("underline", null) }
     Shortcut { sequences: ["Ctrl+K"]; enabled: keys.canEdit && !keys.nano; onActivated: keys.md(Md.link) }
     Shortcut { sequences: ["Ctrl+Return"]; enabled: keys.canEdit; onActivated: keys.md((t, s, e, p) => Md.toggleCheck(t, p)) }
     Shortcut { sequences: ["Ctrl+1"]; enabled: keys.canEdit; onActivated: keys.md((t, s, e) => Md.prefixLines(t, s, e, "# ")) }

@@ -101,6 +101,11 @@ ApplicationWindow {
             visible: win.editor !== null && win.editor.isMarkdown && !win.editor.readOnly
             editor: win.editor
         }
+        RichBar {
+            Layout.fillWidth: true
+            visible: win.editor !== null && win.editor.isRich && !win.editor.readOnly
+            editor: visible ? win.editor : null
+        }
 
         RowLayout {
             Layout.fillWidth: true

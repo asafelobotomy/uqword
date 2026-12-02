@@ -1,4 +1,6 @@
 #include "app.h"
+
+#include "odt.h"
 #include "defaultapp.h"
 #include "fileio.h"
 #include "notes.h"
@@ -162,6 +164,8 @@ QVariantMap App::commentMarkers(const QString &language) const
 QVariantMap App::readFile(const QString &pathOrUrl, bool force)
 {
     const QString path = QFileInfo(toPath(pathOrUrl)).absoluteFilePath();
+    if (isRichPath(path))
+        return readRich(path);
     const Loaded l = readText(path, force);
     if (!l.error.isEmpty())
         qWarning().noquote() << QStringLiteral("[UQWORD-001] %1").arg(l.error);
@@ -175,6 +179,19 @@ QVariantMap App::readFile(const QString &pathOrUrl, bool force)
             {"error", l.error},
             {"stamp", stamp(path)},
             {"language", l.error.isEmpty() ? languageFor(path, l.text.section(u'\n', 0, 0)) : QString()}};
+}
+
+QVariantMap App::readRich(const QString &path) const
+{
+    QString error;
+    const QString html = QFileInfo::exists(path) ? readOdt(path, &error) : QString();
+    if (!error.isEmpty())
+        qWarning().noquote() << QStringLiteral("[UQWORD-001] %1").arg(error);
+    const QFileInfo fi(path);
+    return {{"path", path}, {"name", fi.fileName()}, {"text", html}, {"rich", true},
+            {"encoding", QStringLiteral("UTF-8")}, {"eol", QStringLiteral("LF")},
+            {"readOnly", fi.exists() && !fi.isWritable()}, {"binary", false}, {"error", error},
+            {"stamp", stamp(path)}, {"language", QString()}};
 }
 
 QString App::writeFile(const QString &pathOrUrl, const QString &text, const QString &encoding,
@@ -222,18 +239,20 @@ QString App::setSetting(const QString &key, const QString &value)
     return e;
 }
 
-QString App::exportDocument(const QString &pathOrUrl, const QString &text, bool markdown,
+QString App::exportDocument(const QString &pathOrUrl, const QString &text, const QString &kind,
                             const QString &title)
 {
     const QString path = toPath(pathOrUrl);
     QTextDocument doc;
     QFont font = QGuiApplication::font();
     font.setPointSizeF(11);
-    if (!markdown)
+    if (kind == QLatin1String("plain"))
         font.setFamily(QStringLiteral("monospace"));
     doc.setDefaultFont(font);
-    if (markdown)
+    if (kind == QLatin1String("markdown"))
         doc.setMarkdown(text);
+    else if (kind == QLatin1String("rich"))
+        doc.setHtml(text);
     else
         doc.setPlainText(text);
     if (path.endsWith(QLatin1String(".html"), Qt::CaseInsensitive)) {

@@ -45,7 +45,7 @@ void EditorHelper::setDocument(QQuickTextDocument *d)
     m_highlighter = nullptr;
     m_document = d;
     if (QTextDocument *doc = docOf(m_document)) {
-        m_highlighter = new KSyntaxHighlighting::SyntaxHighlighter(doc);
+        m_highlighter = new KSyntaxHighlighting::SyntaxHighlighter(m_syntax ? doc : nullptr);
         connect(doc, &QTextDocument::blockCountChanged, this, [this](int n) {
             if (n != m_lastLineCount) {
                 m_lastLineCount = n;
@@ -57,6 +57,17 @@ void EditorHelper::setDocument(QQuickTextDocument *d)
     applyDefinition();
     emit documentChanged();
     emit lineCountChanged();
+}
+
+void EditorHelper::setSyntax(bool on)
+{
+    if (on == m_syntax)
+        return;
+    m_syntax = on;
+    if (m_highlighter)
+        m_highlighter->setDocument(on ? docOf(m_document) : nullptr);
+    applyDefinition();
+    emit syntaxChanged();
 }
 
 void EditorHelper::setLanguage(const QString &name)

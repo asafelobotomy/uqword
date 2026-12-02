@@ -12,6 +12,7 @@ option(UQWORD_TESTS "Build the core tests" ON)
 # Qt 6.7+: QQuickTextDocument's `modified`. KSyntaxHighlighting (KDE's syntax-highlighting,
 # Qt only, no Kirigami) colours 300+ languages, as in Kate and KWrite.
 find_package(Qt6 6.7 REQUIRED COMPONENTS Core Gui Quick QuickControls2 Network)
+find_package(Qt6 REQUIRED COMPONENTS CorePrivate)
 find_package(KF6SyntaxHighlighting REQUIRED)
 
 qt_standard_project_setup(REQUIRES 6.7)
@@ -30,10 +31,12 @@ add_library(uqword_core STATIC
     src/theme.h src/uqtheme.cpp src/uqtheme.h
     src/cli.cpp src/cli.h
     src/uqdiag.cpp src/uqdiag.h
+    src/odt.cpp src/odt.h
 )
 target_include_directories(uqword_core PUBLIC src)
 target_compile_definitions(uqword_core PUBLIC UQWORD_VERSION="${PROJECT_VERSION}")
-target_link_libraries(uqword_core PUBLIC Qt6::Core Qt6::Gui)
+# CorePrivate: QZipReader, to read .odt files.
+target_link_libraries(uqword_core PUBLIC Qt6::Core Qt6::Gui PRIVATE Qt6::CorePrivate)
 
 qt_add_executable(uqword
     src/main.cpp
@@ -41,6 +44,7 @@ qt_add_executable(uqword
     src/editorhelper.cpp src/editorhelper.h
     src/linenumbers.cpp src/linenumbers.h
     src/whitespacemarks.cpp src/whitespacemarks.h
+    src/richhelper.cpp src/richhelper.h
     src/instance.cpp src/instance.h
 )
 
@@ -79,6 +83,7 @@ qt_add_qml_module(uqword
         qml/vimops.js
         qml/vimmotion.js
         qml/nano.js
+        qml/RichBar.qml
         qml/Toast.qml
         qml/ThemedSwitch.qml
         qml/TopBar.qml
@@ -87,7 +92,7 @@ qt_add_qml_module(uqword
         qml/logic.js
         qml/markdown.js
     RESOURCES
-        icons/bold.svg icons/case.svg icons/checklist.svg icons/chevron-down.svg icons/chevron-up.svg icons/close.svg icons/code.svg icons/export.svg icons/file.svg icons/heading.svg icons/italic.svg icons/link.svg icons/list-ordered.svg icons/list.svg icons/menu.svg icons/new.svg icons/notes.svg icons/open.svg icons/plus.svg icons/preview.svg icons/quote.svg icons/redo.svg icons/regex.svg icons/replace.svg icons/save.svg icons/search.svg icons/settings.svg icons/strike.svg icons/table.svg icons/undo.svg icons/uqword.svg icons/word.svg icons/wrap.svg 
+        icons/bold.svg icons/case.svg icons/checklist.svg icons/chevron-down.svg icons/chevron-up.svg icons/close.svg icons/code.svg icons/export.svg icons/file.svg icons/heading.svg icons/italic.svg icons/link.svg icons/list-ordered.svg icons/list.svg icons/menu.svg icons/new.svg icons/notes.svg icons/open.svg icons/plus.svg icons/preview.svg icons/quote.svg icons/redo.svg icons/regex.svg icons/replace.svg icons/save.svg icons/search.svg icons/settings.svg icons/strike.svg icons/table.svg icons/undo.svg icons/uqword.svg icons/word.svg icons/wrap.svg icons/underline.svg icons/align-left.svg icons/align-center.svg icons/align-right.svg icons/align-justify.svg icons/indent.svg icons/outdent.svg icons/text-color.svg icons/highlight.svg icons/clear-format.svg icons/rich.svg 
 )
 
 target_link_libraries(uqword PRIVATE uqword_core Qt6::Gui Qt6::Quick Qt6::QuickControls2
@@ -115,4 +120,8 @@ if(UQWORD_TESTS)
     add_executable(tst_files tests/core/tst_files.cpp)
     target_link_libraries(tst_files PRIVATE uqword_core Qt6::Test)
     add_test(NAME files COMMAND tst_files)
+    add_executable(tst_odt tests/core/tst_odt.cpp)
+    target_link_libraries(tst_odt PRIVATE uqword_core Qt6::Test Qt6::CorePrivate)
+    add_test(NAME odt COMMAND tst_odt)
+    set_tests_properties(odt PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
 endif()

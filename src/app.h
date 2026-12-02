@@ -64,8 +64,9 @@ public:
     Q_INVOKABLE QString languageFor(const QString &path, const QString &firstLine = QString()) const;
     Q_INVOKABLE QVariantMap commentMarkers(const QString &language) const;
     Q_INVOKABLE QString setSetting(const QString &key, const QString &value);
+    /// `kind`: "plain", "markdown" or "rich" (HTML from a rich text document).
     Q_INVOKABLE QString exportDocument(const QString &pathOrUrl, const QString &text,
-                                       bool markdown, const QString &title);
+                                       const QString &kind, const QString &title);
 
     Q_INVOKABLE QVariantList notes(const QString &query = QString()) const;
     /// Makes an empty note called `title` in the notes folder; its path, or "" when it can't.
@@ -102,6 +103,7 @@ signals:
     void fileClosed(const QString &path);
 
 private:
+    QVariantMap readRich(const QString &path) const;
     void loadSettings();
     void updateSyntaxTheme();
     void updateDefault();

@@ -21,7 +21,7 @@ Rectangle {
     Timer {
         id: countSoon
         interval: 400
-        onTriggered: bar.countText = bar.ed ? Logic.counts(bar.ed.area.text) : ""
+        onTriggered: bar.countText = bar.ed ? Logic.counts(bar.ed.plainText()) : ""
     }
     Connections {
         target: bar.ed ? bar.ed.area : null

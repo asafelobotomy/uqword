@@ -37,7 +37,7 @@ Item {
         const uid = "d" + (++uidSeq);
         pending[uid] = { text: text || "", cursor: cursor || 0, line: line || 0 };
         docs.append(Object.assign({ uid: uid, path: "", name: "", language: "", encoding: "UTF-8",
-                                    eol: "LF", readOnly: false, modified: false, draft: "",
+                                    eol: "LF", readOnly: false, rich: false, modified: false, draft: "",
                                     stamp: "", conflict: "" }, row));
         win.current = docs.count - 1;
         disk.sync();
@@ -63,6 +63,10 @@ Item {
     function newDocument(text, language) {
         add({ name: Logic.untitledName(names()), language: language || "" }, text || "");
     }
+    /// A new formatted document, saved as .odt.
+    function newRichDocument() {
+        add({ name: Logic.untitledName(names()), rich: true }, "");
+    }
 
     function openFiles(files, line, cursor, quiet) {
         for (const f of files) {
@@ -87,7 +91,7 @@ Item {
                 continue;
             }
             add({ path: r.path, name: r.name, language: r.language, encoding: r.encoding, eol: r.eol,
-                  readOnly: r.readOnly, stamp: r.stamp }, r.text, cursor, line);
+                  readOnly: r.readOnly, stamp: r.stamp, rich: r.rich === true }, r.text, cursor, line);
             if (App.exists(r.path))
                 App.addRecent(r.path);
         }
@@ -125,7 +129,9 @@ Item {
             return;
         }
         const ed = editorAt(i);
-        const e = App.writeFile(d.path, ed.area.text, d.encoding, d.eol);
+        const e = d.rich ? ed.richHelper.save(d.path) : App.writeFile(d.path, ed.area.text, d.encoding, d.eol);
+        if (d.rich && e === "")
+            App.addRecent(d.path);
         if (e !== "") {
             win.say(qsTr("Couldn't save: %1").arg(e));
             if (then) then(false);
@@ -147,7 +153,9 @@ Item {
         const folder = d.path ? App.folderOf(d.path)
                               : (ed.isMarkdown ? App.toPath(App.notesFolder) : App.homeFolder());
         saveDlg.currentFolder = App.toUrl(folder);
-        saveDlg.selectedFile = App.toUrl(folder + "/" + (d.path ? d.name : Logic.suggestName(ed.area.text, ed.isMarkdown)));
+        const suggested = d.rich ? Logic.suggestName(ed.plainText(), false).replace(/\.[^.]*$/, "") + ".odt"
+                                 : Logic.suggestName(ed.area.text, ed.isMarkdown);
+        saveDlg.selectedFile = App.toUrl(folder + "/" + (d.path ? d.name : suggested));
         saveDlg.open();
     }
     function savedAs(url) {
@@ -156,7 +164,15 @@ Item {
         saveAsThen = null;
         if (i < 0 || i >= docs.count)
             return;
-        const path = App.toPath(url);
+        let path = App.toPath(url);
+        // A formatted document is an .odt (or .html); plain text can't become one by its name.
+        if (docs.get(i).rich && !/\.(odt|html?)$/i.test(path))
+            path += ".odt";
+        if (!docs.get(i).rich && /\.odt$/i.test(path)) {
+            win.say(qsTr("Plain text can't be saved as .odt. Use New document (formatted) for that."));
+            if (then) then(false);
+            return;
+        }
         const other = indexOfPath(path);
         if (other >= 0 && other !== i) {
             win.say(qsTr("%1 is open in another tab").arg(docs.get(other).name));
@@ -169,7 +185,7 @@ Item {
         docs.setProperty(i, "readOnly", false);
         docs.setProperty(i, "stamp", "");
         docs.setProperty(i, "conflict", "");
-        const lang = App.languageFor(path, ed.area.text.split("\n")[0]);
+        const lang = docs.get(i).rich ? "" : App.languageFor(path, ed.area.text.split("\n")[0]);
         if (lang !== "" || docs.get(i).language === "")
             docs.setProperty(i, "language", lang);
         save(i, then);
@@ -262,7 +278,8 @@ Item {
         fileMode: FileDialog.SaveFile
         nameFilters: format === "pdf" ? [qsTr("PDF (*.pdf)")] : [qsTr("Web page (*.html)")]
         onAccepted: {
-            const e = App.exportDocument(selectedFile, act.win.editor.area.text, act.win.editor.isMarkdown,
+            const ed = act.win.editor;
+            const e = App.exportDocument(selectedFile, ed.area.text, ed.isRich ? "rich" : ed.isMarkdown ? "markdown" : "plain",
                                          act.win.doc.name);
             act.win.say(e === "" ? qsTr("Exported %1").arg(App.toPath(selectedFile).split("/").pop())
                                  : qsTr("Couldn't export: %1").arg(e));
