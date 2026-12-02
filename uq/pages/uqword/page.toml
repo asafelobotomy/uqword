@@ -1,0 +1,142 @@
+# uQword's page in uQ Settings (Apps > Text editor). Installed to
+# /usr/share/uq/settings/pages/uqword/ by the uqword package; inert without uQ.
+# Reference: docs/settings-pages.md in the uQ repository. Every read and change is a `uqword`
+# command (see `uqword --help`); nothing here runs as root.
+uq_api = 2
+id = "uqword"
+name = "Text editor"
+icon = "io.github.asafelobotomy.uqword"
+qml = "Page.qml"
+keywords = ["uqword", "text", "editor", "notepad", "kwrite", "kate", "code", "markdown", "notes", "marknote"]
+
+[[setting]]
+id = "default"
+label = "Default editor"
+keywords = ["default", "open with", "text files", "code", "markdown", "file types"]
+
+[[setting]]
+id = "word_wrap"
+label = "Wrap long lines"
+keywords = ["wrap", "word wrap", "long lines"]
+
+[[setting]]
+id = "line_numbers"
+label = "Line numbers"
+keywords = ["gutter", "numbers", "lines"]
+
+[[setting]]
+id = "highlight_line"
+label = "Shade the current line"
+keywords = ["current line", "cursor line", "highlight"]
+
+[[setting]]
+id = "show_whitespace"
+label = "Show spaces, tabs and line ends"
+keywords = ["whitespace", "invisible", "tabs", "spaces", "line endings", "pilcrow"]
+
+[[setting]]
+id = "markdown_preview"
+label = "Markdown preview"
+keywords = ["preview", "markdown", "formatted", "side by side"]
+
+[[setting]]
+id = "keys"
+label = "Editing keys"
+keywords = ["vim", "vi", "nano", "keybindings", "key bindings", "modal", "emulation"]
+
+[[setting]]
+id = "indent"
+label = "Tab key inserts"
+keywords = ["tabs", "spaces", "indent", "indentation"]
+
+[[setting]]
+id = "tab_width"
+label = "Tab width"
+keywords = ["tab size", "indent width", "columns"]
+
+[[setting]]
+id = "auto_indent"
+label = "Keep the indent on a new line"
+keywords = ["auto indent", "indentation", "enter"]
+
+[[setting]]
+id = "auto_pairs"
+label = "Close brackets and quotes"
+keywords = ["auto close", "brackets", "quotes", "pairs"]
+
+[[setting]]
+id = "trim_trailing"
+label = "Remove spaces at line ends"
+keywords = ["trailing whitespace", "trim", "spaces", "save"]
+
+[[setting]]
+id = "final_newline"
+label = "End files with a line break"
+keywords = ["final newline", "eol", "line break", "save"]
+
+[[setting]]
+id = "autosave"
+label = "Save by itself"
+keywords = ["auto save", "autosave", "save automatically", "unsaved"]
+
+[[setting]]
+id = "startup"
+label = "When uQword starts"
+keywords = ["session", "restore", "reopen", "blank", "startup", "drafts", "recovery"]
+
+[[setting]]
+id = "notes"
+label = "Notes folder"
+keywords = ["notes", "folder", "marknote", "markdown notes"]
+
+[requires]
+bins = ["uqword"]
+
+# ---- reads
+
+# Every setting with its value and default, from ~/.config/uqword/config.json.
+[[command]]
+id = "config"
+argv = ["/usr/bin/uqword", "config", "show", "--json"]
+output = "json"
+timeout_ms = 8000
+watch = { files = ["~/.config/uqword/config.json"] }
+
+# Whether uQword opens text, code and Markdown files (mimeapps.list).
+[[command]]
+id = "default-status"
+argv = ["/usr/bin/uqword", "default", "status", "--json"]
+output = "json"
+timeout_ms = 8000
+watch = { files = ["~/.config/mimeapps.list"] }
+
+# The notes in the notes folder, newest first.
+[[command]]
+id = "notes"
+argv = ["/usr/bin/uqword", "notes", "--json"]
+output = "json"
+timeout_ms = 15000
+
+# ---- writes
+
+[[command]]
+id = "config-set"
+argv = ["/usr/bin/uqword", "config", "set"]
+output = "text"
+timeout_ms = 8000
+args = [{ name = "key", pattern = "^(keys|word_wrap|line_numbers|highlight_line|show_whitespace|markdown_preview|indent|tab_width|auto_indent|auto_pairs|trim_trailing|final_newline|autosave|startup|notes)$" }, { name = "value", pattern = "^(true|false|auto|on|off|spaces|tabs|2|4|8|leave|pause|previous|blank|standard|vim|nano|~?/[A-Za-z0-9 ._+@'()/-]{0,300})$" }]
+
+[[command]]
+id = "config-reset"
+argv = ["/usr/bin/uqword", "config", "reset"]
+output = "text"
+timeout_ms = 8000
+args = [{ name = "key", pattern = "^(keys|word_wrap|line_numbers|highlight_line|show_whitespace|markdown_preview|indent|tab_width|auto_indent|auto_pairs|trim_trailing|final_newline|autosave|startup|notes)$" }]
+
+# Sets uQword for every text, code and Markdown type in ~/.config/mimeapps.list, keeping other lines.
+[[command]]
+id = "default-set"
+argv = ["/usr/bin/uqword", "--json", "default", "set"]
+output = "json"
+timeout_ms = 8000
+confirm = "Open text, code and Markdown files with uQword from now on?"

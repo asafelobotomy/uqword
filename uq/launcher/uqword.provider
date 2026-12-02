@@ -1,0 +1,5 @@
+# Installed to /usr/share/uq/launcher/uqword.provider: notes and recent files in the launcher.
+[Launcher Provider]
+BusName=io.github.asafelobotomy.uqword.Launcher
+Name=uQword
+Activatable=true
