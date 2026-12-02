@@ -1,0 +1,6 @@
+# Installed to /usr/share/uq/launcher/actions/: "New note" on uQword's row in the launcher.
+[App Action]
+Name=New note
+Icon=document-new
+Match=io.github.asafelobotomy.uqword.desktop
+Exec=/usr/bin/uqword --new-note

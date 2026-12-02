@@ -15,5 +15,12 @@ First release: uQ's text editor, replacing KWrite and Marknote.
   remove blank lines, upper, lower and title case (Ctrl+U, Ctrl+Shift+U, F9).
 - Show spaces, tabs and line ends; reopen a closed tab (Ctrl+Shift+T); S and D keys in the
   save-changes dialog.
+- Formatted documents saved as .odt: fonts, sizes, bold/italic/underline/strike, colours,
+  headings, lists, alignment and indents.
+- Unsaved edits are kept as you type and come back after a crash; auto save setting; start with
+  what was open or a blank page.
+- Vim and nano keys; `--wait` for git and terminals; `--new-note`.
+- Notes and recent files in uQ's launcher, and a New note action on uQword's row.
+- Edit system files as administrator (pkexec); drop files on the window to open them.
 - `uqword config`, `default` and `notes` commands, and a Text editor page in uQ Settings.
 - Problem codes UQWORD-001 to 003 for uQ's Problems page.

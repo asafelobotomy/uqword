@@ -25,4 +25,8 @@ QString titleOf(const QString &text);
 /// "Shopping list 2.md"... Slashes and control characters are taken out.
 QString newNotePath(const QString &folder, const QString &title);
 
+/// Makes an empty note called `title` ("New note" when empty) in the configured notes folder,
+/// starting with its heading; its path, or "" when it can't.
+QString createNote(const QString &title);
+
 } // namespace uqword

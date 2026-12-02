@@ -1,5 +1,8 @@
 #include "notes.h"
 
+#include "config.h"
+#include "fileio.h"
+
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
@@ -124,6 +127,16 @@ QString newNotePath(const QString &folder, const QString &titleIn)
     QString path = dir + u'/' + title + QStringLiteral(".md");
     for (int n = 2; QFileInfo::exists(path); ++n)
         path = dir + u'/' + title + QStringLiteral(" %1.md").arg(n);
+    return path;
+}
+
+QString createNote(const QString &titleIn)
+{
+    const QString title = titleIn.trimmed().isEmpty() ? QStringLiteral("New note") : titleIn.trimmed();
+    const QString path = newNotePath(Config().text(QStringLiteral("notes")), title);
+    SaveOptions opt;
+    if (!writeText(path, QStringLiteral("# %1\n\n").arg(QFileInfo(path).completeBaseName()), opt).isEmpty())
+        return {};
     return path;
 }
 

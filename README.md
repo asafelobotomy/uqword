@@ -26,8 +26,16 @@ takes the place of KWrite and Marknote on uQ.
   live preview beside the text. Ctrl+Return ticks a check box.
 - **Notes** (Ctrl+Shift+N): a panel listing the Markdown and text files in a notes folder
   (`~/Documents/Notes` by default), newest first, with search and a New note button.
-- **Nothing is lost**: unsaved new documents are kept as drafts and come back with the open files
-  the next time uQword starts.
+- **Formatted documents** (New document (formatted), or open an `.odt`): fonts, sizes, bold,
+  italic, underline, strike-through, text colour and highlight, headings, lists, alignment and
+  indents, on a page as it prints. Saved as `.odt`, so LibreOffice opens them too; export to PDF.
+- **Nothing is lost**: every unsaved text, new documents and files' edits alike, is kept as you
+  type, so it comes back after a crash or a logout. Auto save (when you switch away, or after a
+  pause) is a setting, and so is whether uQword starts with what was open or a blank page.
+- **Vim or nano keys** (Settings › Editing keys): Vim's modes, motions, operators, counts, search
+  and `:w`/`:q`/`:s`; or nano's Ctrl+K/Ctrl+U cut and paste, Ctrl+O, Ctrl+X and its key bar.
+- **System files**: a file you can't change opens read-only, with Edit as administrator; saving
+  then asks for the password (pkexec).
 - **Files as they are**: UTF-8, UTF-16 and Latin-1, LF, CRLF and CR line endings are kept as they
   were found; symlinks and permissions survive a save. Export to PDF or HTML.
 
@@ -38,6 +46,8 @@ takes the place of KWrite and Marknote on uQ.
 ```
 uqword [--line N] [FILE]...     open files (a missing one is created when saved)
 uqword --new-window [FILE]...   in a new window, not the open one
+uqword --new-note [TITLE]       a new note in the notes folder, opened
+uqword --wait FILE...           return once the files are closed (EDITOR="uqword --wait")
 uqword config show [--json]     every setting with its value and default
 uqword config set KEY VALUE     change one setting
 uqword config reset KEY         back to the default
@@ -47,7 +57,10 @@ uqword notes [--json] [WORDS]   the notes in the notes folder, newest first
 ```
 
 Settings live in `~/.config/uqword/config.json`; the open files and drafts in
-`~/.local/state/uqword`. On uQ, Settings › Apps › Text editor changes them too.
+`~/.local/state/uqword`. On uQ, Settings › Apps › Text editor changes them too, and the launcher
+finds your notes (by title and text) and recent files, or makes a new note from what you typed.
+
+For git and terminal programs: `git config --global core.editor "uqword --wait"`.
 
 ## Build
 

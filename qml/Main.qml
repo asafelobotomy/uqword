@@ -87,6 +87,14 @@ ApplicationWindow {
             actions: actions
         }
 
+        AdminBar {
+            Layout.fillWidth: true
+            visible: win.doc !== null && win.doc.path !== "" && !win.doc.rich && (win.doc.readOnly || win.doc.admin)
+                     && App.exists(win.doc.path)
+            name: win.doc ? win.doc.name : ""
+            admin: win.doc !== null && win.doc.admin
+            onEditAsAdmin: actions.editAsAdmin(win.current)
+        }
         DiskBar {
             Layout.fillWidth: true
             visible: win.doc !== null && win.doc.conflict !== ""
@@ -204,6 +212,19 @@ ApplicationWindow {
     function openSettings() { settingsDialog.open(); }
 
     Toast { id: toast }
+
+    // Files dropped on the window open as tabs.
+    DropArea {
+        anchors.fill: parent
+        keys: ["text/uri-list"]
+        onDropped: drop => {
+            const files = drop.urls.filter(u => String(u).startsWith("file:"));
+            if (files.length === 0)
+                return;
+            actions.openFiles(files, 0);
+            drop.acceptProposedAction();
+        }
+    }
     function say(text) { toast.show(text); }
     /// What Vim's : commands and nano's keys ask the window for.
     function modalCommand(i, name) {

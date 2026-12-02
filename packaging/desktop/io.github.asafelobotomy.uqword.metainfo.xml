@@ -20,7 +20,7 @@
   <content_rating type="oars-1.1"/>
   <releases>
     <release version="0.1.0" date="2026-12-01">
-      <description><p>First release: tabs, code colours, find and replace, line tools, reload on outside changes, Markdown preview and the Notes panel.</p></description>
+      <description><p>First release: tabs, code colours, find and replace, line tools, formatted .odt documents, Vim and nano keys, auto save and crash recovery, Markdown preview and the Notes panel.</p></description>
     </release>
   </releases>
 </component>

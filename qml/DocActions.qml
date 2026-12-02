@@ -37,7 +37,7 @@ Item {
         const uid = "d" + (++uidSeq);
         pending[uid] = { text: text || "", cursor: cursor || 0, line: line || 0 };
         docs.append(Object.assign({ uid: uid, path: "", name: "", language: "", encoding: "UTF-8",
-                                    eol: "LF", readOnly: false, rich: false, modified: false, draft: "",
+                                    eol: "LF", readOnly: false, admin: false, rich: false, modified: false, draft: "",
                                     stamp: "", conflict: "" }, row));
         win.current = docs.count - 1;
         disk.sync();
@@ -122,13 +122,18 @@ Item {
     /// Saves document i; `then(ok)` runs after (a new document asks where first).
     function save(i, then) {
         const d = docs.get(i);
-        if (!d.path || d.readOnly)
+        if (!d.path || (d.readOnly && !d.admin))
             return saveAs(i, then);
         if (!disk.safeToSave(i)) {
             if (then) then(false);
             return;
         }
         const ed = editorAt(i);
+        if (d.admin) {
+            adminThen[d.path] = then || null;
+            App.writeFileAsAdmin(d.path, ed.area.text, d.encoding, d.eol);
+            return;
+        }
         const e = d.rich ? ed.richHelper.save(d.path) : App.writeFile(d.path, ed.area.text, d.encoding, d.eol);
         if (d.rich && e === "")
             App.addRecent(d.path);
@@ -141,6 +146,33 @@ Item {
         docs.setProperty(i, "draft", "");
         disk.saved(i);
         if (then) then(true);
+    }
+
+    /// A system file (read-only for you): edit it here, and saving asks for the admin password.
+    function editAsAdmin(i) {
+        if (i < 0 || i >= docs.count || !docs.get(i).path || docs.get(i).rich)
+            return;
+        docs.setProperty(i, "admin", true);
+        docs.setProperty(i, "readOnly", false);
+        editorAt(i).focusText();
+    }
+    property var adminThen: ({})
+    Connections {
+        target: App
+        function onAdminSaved(path, error) {
+            const i = act.indexOfPath(path), then = act.adminThen[path];
+            delete act.adminThen[path];
+            if (i < 0)
+                return;
+            if (error !== "") {
+                act.win.say(qsTr("Couldn't save as administrator: %1").arg(error));
+            } else {
+                act.editorAt(i).area.textDocument.modified = false;
+                act.disk.saved(i);
+            }
+            if (then)
+                then(error === "");
+        }
     }
 
     property int saveAsIndex: -1
@@ -183,6 +215,7 @@ Item {
         docs.setProperty(i, "path", path);
         docs.setProperty(i, "name", path.split("/").pop());
         docs.setProperty(i, "readOnly", false);
+        docs.setProperty(i, "admin", false);
         docs.setProperty(i, "stamp", "");
         docs.setProperty(i, "conflict", "");
         const lang = docs.get(i).rich ? "" : App.languageFor(path, ed.area.text.split("\n")[0]);

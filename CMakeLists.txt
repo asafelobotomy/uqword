@@ -11,7 +11,9 @@ option(UQWORD_TESTS "Build the core tests" ON)
 
 # Qt 6.7+: QQuickTextDocument's `modified`. KSyntaxHighlighting (KDE's syntax-highlighting,
 # Qt only, no Kirigami) colours 300+ languages, as in Kate and KWrite.
-find_package(Qt6 6.7 REQUIRED COMPONENTS Core Gui Quick QuickControls2 Network)
+find_package(Qt6 6.7 REQUIRED COMPONENTS Core Gui Quick QuickControls2 Network DBus)
+# QZipReader (reading .odt) is Qt-private: the package is rebuilt with each Qt release anyway.
+set(QT_NO_PRIVATE_MODULE_WARNING ON)
 find_package(Qt6 REQUIRED COMPONENTS CorePrivate)
 find_package(KF6SyntaxHighlighting REQUIRED)
 
@@ -46,6 +48,7 @@ qt_add_executable(uqword
     src/whitespacemarks.cpp src/whitespacemarks.h
     src/richhelper.cpp src/richhelper.h
     src/instance.cpp src/instance.h
+    src/provider.cpp src/provider.h
 )
 
 # Must be set before the module is defined, or qmldir lists Theme as a plain type.
@@ -77,6 +80,7 @@ qt_add_qml_module(uqword
         qml/DiskBar.qml
         qml/DiskWatch.qml
         qml/SessionKeeper.qml
+        qml/AdminBar.qml
         qml/ModalKeys.qml
         qml/NanoBar.qml
         qml/vim.js
@@ -96,7 +100,7 @@ qt_add_qml_module(uqword
 )
 
 target_link_libraries(uqword PRIVATE uqword_core Qt6::Gui Qt6::Quick Qt6::QuickControls2
-    Qt6::Network KF6::SyntaxHighlighting)
+    Qt6::Network Qt6::DBus KF6::SyntaxHighlighting)
 
 include(GNUInstallDirs)
 install(TARGETS uqword RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
@@ -110,6 +114,9 @@ install(FILES icons/uqword.svg
 # uQ's integration files: inert without uQ.
 install(DIRECTORY uq/pages/uqword DESTINATION ${CMAKE_INSTALL_DATADIR}/uq/settings/pages)
 install(FILES uq/diag/uqword.toml DESTINATION ${CMAKE_INSTALL_DATADIR}/uq/diag)
+install(FILES uq/launcher/uqword.provider DESTINATION ${CMAKE_INSTALL_DATADIR}/uq/launcher)
+install(FILES uq/launcher/actions/uqword-new-note.appaction DESTINATION ${CMAKE_INSTALL_DATADIR}/uq/launcher/actions)
+install(FILES uq/dbus/io.github.asafelobotomy.uqword.Launcher.service DESTINATION ${CMAKE_INSTALL_DATADIR}/dbus-1/services)
 
 if(UQWORD_TESTS)
     enable_testing()

@@ -1,6 +1,8 @@
 #include "app.h"
 #include "cli.h"
 #include "instance.h"
+#include "notes.h"
+#include "provider.h"
 #include "uqdiag.h"
 
 #include <QCoreApplication>
@@ -21,6 +23,8 @@ int main(int argc, char **argv)
     for (int i = 1; i < argc; ++i)
         args.append(QString::fromLocal8Bit(argv[i]));
 
+    if (args.value(0) == QLatin1String("provider"))
+        return uqword::runProvider(argc, argv);
     if (uqword::isCliCommand(args)) {
         QCoreApplication core(argc, argv);
         QTextStream out(stdout), err(stderr);
@@ -39,6 +43,13 @@ int main(int argc, char **argv)
             newWindow = true;
         } else if (options && (a == QLatin1String("--wait") || a == QLatin1String("-w"))) {
             wait = true;
+        } else if (options && a == QLatin1String("--new-note")) {
+            // A new note in the notes folder, titled by the next argument (if it isn't an option).
+            const QString title = i + 1 < args.size() && !args.at(i + 1).startsWith(u'-') ? args.at(++i) : QString();
+            const QString path = uqword::createNote(title);
+            if (path.isEmpty())
+                return 1;
+            files.append(path);
         } else if (options && (a == QLatin1String("--line") || a == QLatin1String("-l")) && i + 1 < args.size()) {
             line = args.at(++i).toInt();
         } else if (options && a.startsWith(u'+') && a.mid(1).toInt() > 0) {

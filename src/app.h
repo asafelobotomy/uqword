@@ -87,6 +87,10 @@ public:
     Q_INVOKABLE QVariantMap takeInitial();
     Q_INVOKABLE void raise();
     Q_INVOKABLE void copyText(const QString &text) const;
+    /// Saves a file the user can't write (a system file) through pkexec, which asks for the
+    /// administrator password; answers with adminSaved(path, error) when done.
+    Q_INVOKABLE void writeFileAsAdmin(const QString &path, const QString &text, const QString &encoding,
+                                      const QString &eol);
     /// A tab for `path` was closed (for `uqword --wait`).
     Q_INVOKABLE void closedFile(const QString &path);
     /// This window was started with --wait on these files: it closes when they are all closed.
@@ -101,6 +105,7 @@ signals:
     void openRequested(const QStringList &files, int line);
     void diskChanged(const QString &path);
     void fileClosed(const QString &path);
+    void adminSaved(const QString &path, const QString &error);
 
 private:
     QVariantMap readRich(const QString &path) const;

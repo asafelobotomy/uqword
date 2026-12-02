@@ -19,6 +19,8 @@
 #include <QJsonDocument>
 #include <QPalette>
 #include <QPdfWriter>
+#include <QTemporaryFile>
+#include <QProcess>
 #include <QSaveFile>
 #include <QStandardPaths>
 #include <QTextDocument>
@@ -278,12 +280,7 @@ QVariantList App::notes(const QString &query) const
 
 QString App::newNote(const QString &title)
 {
-    const QString path = newNotePath(notesFolder(), title);
-    const QString heading = QFileInfo(path).completeBaseName();
-    SaveOptions opt;
-    if (!writeText(path, QStringLiteral("# %1\n\n").arg(heading), opt).isEmpty())
-        return {};
-    return path;
+    return createNote(title);
 }
 
 QVariantMap App::loadSession() const
@@ -334,6 +331,57 @@ void App::raise()
 }
 
 void App::copyText(const QString &text) const { QGuiApplication::clipboard()->setText(text); }
+
+void App::writeFileAsAdmin(const QString &pathIn, const QString &text, const QString &encoding,
+                           const QString &eol)
+{
+    const QString path = QFileInfo(toPath(pathIn)).absoluteFilePath();
+    // The bytes are made the usual way in a private file, then `pkexec tee -- PATH` writes them
+    // into the file itself, so it keeps its owner and permissions. No shell is involved.
+    QTemporaryFile tmp(QDir(QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation)).filePath(
+        QStringLiteral("uqword-admin-XXXXXX")));
+    if (!tmp.open())
+        return emit adminSaved(path, tmp.errorString());
+    tmp.close();
+    SaveOptions opt;
+    opt.encoding = encoding.isEmpty() ? QStringLiteral("UTF-8") : encoding;
+    opt.eol = eol.isEmpty() ? QStringLiteral("LF") : eol;
+    opt.trimTrailing = m_config.boolean(QStringLiteral("trim_trailing"));
+    opt.finalNewline = m_config.boolean(QStringLiteral("final_newline"));
+    QString e = writeText(tmp.fileName(), text, opt);
+    QFile f(tmp.fileName());
+    if (e.isEmpty() && !f.open(QIODevice::ReadOnly))
+        e = f.errorString();
+    if (!e.isEmpty())
+        return emit adminSaved(path, e);
+    const QByteArray bytes = f.readAll();
+    // UQWORD_PKEXEC: tests put a stand-in for pkexec here.
+    const QString pkexec = qEnvironmentVariable("UQWORD_PKEXEC", QStringLiteral("/usr/bin/pkexec"));
+    auto *p = new QProcess(this);
+    p->setStandardOutputFile(QProcess::nullDevice());
+    connect(p, &QProcess::finished, this, [this, p, path](int code, QProcess::ExitStatus st) {
+        p->deleteLater();
+        QString err;
+        if (st != QProcess::NormalExit)
+            err = QStringLiteral("the administrator save stopped");
+        else if (code == 126 || code == 127)
+            err = QStringLiteral("not allowed (the password wasn't given)");
+        else if (code != 0)
+            err = QString::fromLocal8Bit(p->readAllStandardError()).trimmed().section(u'\n', 0, 0);
+        if (!err.isEmpty())
+            qWarning().noquote() << QStringLiteral("[UQWORD-002] can't save %1 as administrator: %2").arg(path, err);
+        emit adminSaved(path, err);
+    });
+    connect(p, &QProcess::errorOccurred, this, [this, p, path](QProcess::ProcessError err) {
+        if (err == QProcess::FailedToStart) {
+            p->deleteLater();
+            emit adminSaved(path, QStringLiteral("pkexec isn't installed"));
+        }
+    });
+    p->start(pkexec, {QStringLiteral("/usr/bin/tee"), QStringLiteral("--"), path});
+    p->write(bytes);
+    p->closeWriteChannel();
+}
 
 void App::closedFile(const QString &path)
 {
