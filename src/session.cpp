@@ -76,9 +76,10 @@ QString Session::save(const QJsonArray &docsIn, int current) const
     QSet<QString> keep;
     for (const QJsonValue &v : docsIn) {
         QJsonObject d = v.toObject();
-        if (d.value("path").toString().isEmpty()) {
-            if (!d.contains("text"))
-                continue;
+        // A new document's text, or a file's unsaved edits, goes to a draft file beside it.
+        if (d.value("path").toString().isEmpty() && !d.contains("text"))
+            continue;
+        if (d.contains("text")) {
             QString draft = d.value("draft").toString();
             if (!safeDraftName(draft))
                 draft = QUuid::createUuid().toString(QUuid::WithoutBraces);

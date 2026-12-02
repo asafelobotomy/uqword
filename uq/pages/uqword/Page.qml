@@ -208,15 +208,23 @@ SettingsPage {
 
             Toggle { key: "trim_trailing"; label: "Remove spaces at line ends" }
             Toggle { key: "final_newline"; label: "End files with a line break" }
-            Toggle {
-                key: "restore_session"
-                label: "Reopen files and unsaved drafts"
-                HelpTip { tip: "Unsaved new documents are kept as drafts until you close them, so nothing is lost when you log out." }
+            Pick {
+                key: "autosave"
+                label: "Save by itself"
+                values: Logic.AUTOSAVE
+                names: Logic.AUTOSAVE_LABELS
+            }
+            Pick {
+                key: "startup"
+                label: "When uQword starts"
+                values: Logic.STARTUP
+                names: Logic.STARTUP_LABELS
+                HelpTip { tip: "Unsaved work is kept as you type, so it comes back after a crash or a logout either way." }
             }
             UqLabel {
                 visible: text !== ""
                 text: ["word_wrap", "line_numbers", "highlight_line", "show_whitespace", "markdown_preview", "indent",
-                       "tab_width", "auto_indent", "auto_pairs", "trim_trailing", "final_newline", "restore_session"]
+                       "tab_width", "auto_indent", "auto_pairs", "trim_trailing", "final_newline", "autosave", "startup"]
                       .map(k => page.notes[k] || "").filter(t => t !== "")[0] || ""
                 color: page.errorColor
                 wrapMode: Text.Wrap

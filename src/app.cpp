@@ -269,15 +269,11 @@ QString App::newNote(const QString &title)
 
 QVariantMap App::loadSession() const
 {
-    if (!m_config.boolean(QStringLiteral("restore_session")))
-        return {};
     return m_session.load().toVariantMap();
 }
 
 QString App::saveSession(const QVariantList &docs, int current)
 {
-    if (!m_config.boolean(QStringLiteral("restore_session")))
-        return m_session.save({}, 0);
     return m_session.save(QJsonArray::fromVariantList(docs), current);
 }
 

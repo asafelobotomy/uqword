@@ -10,6 +10,10 @@ var WRAP_LABELS = ["Prose only (text and Markdown)", "Always", "Never"];
 var INDENT = ["spaces", "tabs"];
 var INDENT_LABELS = ["Spaces", "A tab"];
 var TAB_WIDTHS = ["2", "4", "8"];
+var AUTOSAVE = ["off", "leave", "pause"];
+var AUTOSAVE_LABELS = ["Never", "When you switch tab or window", "After a pause in typing"];
+var STARTUP = ["previous", "blank"];
+var STARTUP_LABELS = ["Reopen what was open", "Start with a blank page"];
 
 /// `uqword config show --json` -> {ok, values: {key: value}}, or {ok:false, error}.
 function parseConfig(result) {

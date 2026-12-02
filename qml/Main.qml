@@ -47,6 +47,13 @@ ApplicationWindow {
         docs: docs
         editors: editors
         disk: disk
+        session: session
+    }
+    SessionKeeper {
+        id: session
+        win: win
+        docs: docs
+        actions: actions
     }
     DiskWatch {
         id: disk
@@ -55,8 +62,8 @@ ApplicationWindow {
         actions: actions
     }
 
-    Component.onCompleted: actions.start()
-    onClosing: close => actions.quit(close)
+    Component.onCompleted: session.start()
+    onClosing: close => session.quit(close)
     onCurrentChanged: if (editor) Qt.callLater(() => editor && editor.focusText())
 
     Connections {
@@ -127,7 +134,7 @@ ApplicationWindow {
                     model: docs
                     delegate: EditorView {
                         id: ed
-                        onEdited: actions.touched()
+                        onEdited: session.touched()
                         Component.onCompleted: actions.attach(ed)
                         Connections {
                             target: ed.area.textDocument

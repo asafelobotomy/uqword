@@ -17,7 +17,7 @@ Item {
                             { key: "indent", value: "spaces" }, { key: "tab_width", value: "8" },
                             { key: "auto_indent", value: true }, { key: "auto_pairs", value: true },
                             { key: "trim_trailing", value: false }, { key: "final_newline", value: true },
-                            { key: "restore_session", value: true }, { key: "notes", value: "~/Documents/Notes" }] } },
+                            { key: "autosave", value: "off" }, { key: "startup", value: "previous" }, { key: "notes", value: "~/Documents/Notes" }] } },
                 "default-status": { code: 0, output: { desktop_id: "io.github.asafelobotomy.uqword.desktop",
                                     types: 47, ours: 0, default: false, text: "org.kde.kwrite.desktop",
                                     markdown: "org.kde.marknote.desktop" } },

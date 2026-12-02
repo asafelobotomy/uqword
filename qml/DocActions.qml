@@ -3,21 +3,21 @@ import QtQuick.Dialogs
 import Uqword
 import "logic.js" as Logic
 
-// Opening, saving and closing documents, and the session. The documents are `docs` (one
-// ListModel row each: uid, path, name, language, encoding, eol, readOnly, modified, draft, and
-// stamp and conflict for DiskWatch); their text lives in the editors.
+// Opening, saving and closing documents; SessionKeeper keeps the session. The documents are
+// `docs` (one ListModel row each: uid, path, name, language, encoding, eol, readOnly, modified,
+// draft, and stamp and conflict for DiskWatch); their text lives in the editors.
 Item {
     id: act
     property var win
     property ListModel docs
     property Repeater editors
     property var disk
+    property var session
     /// Files closed this run, newest last, for Reopen closed tab: {path, cursor}.
     property var closed: []
 
     property var pending: ({})   // uid -> {text, cursor, line} for an editor about to load
     property int uidSeq: 0
-    property bool quitting: false
 
     function editorAt(i) { return editors.itemAt(i); }
     function indexOfPath(path) {
@@ -58,24 +58,6 @@ Item {
         // A draft brought back from the last session is unsaved work: show it as such.
         if (ed.index < docs.count && docs.get(ed.index).draft !== "" && p.text !== "")
             ed.area.textDocument.modified = true;
-    }
-
-    function start() {
-        const s = App.loadSession();
-        for (const d of (s && s.docs) || []) {
-            if (d.path) {
-                if (App.exists(d.path))
-                    openFiles([d.path], 0, d.cursor || 0, true);
-            } else {
-                add({ name: d.title || Logic.untitledName(names()), language: d.language || "",
-                      draft: d.draft || "" }, d.text, d.cursor);
-            }
-        }
-        if (docs.count > 0)
-            win.current = Math.max(0, Math.min(s.current || 0, docs.count - 1));
-        const init = App.takeInitial();
-        if (init.files.length > 0)
-            openFiles(init.files, init.line);
     }
 
     function newDocument(text, language) {
@@ -234,7 +216,8 @@ Item {
             win.current = Math.max(0, Math.min(was - (i < was ? 1 : 0), docs.count - 1));
         else
             win.current = Math.min(was, docs.count - 1);
-        saveSoon.restart();
+        if (session)
+            session.touched();
     }
 
     /// Opens the file closed last (Ctrl+Shift+T), where its cursor was.
@@ -248,52 +231,8 @@ Item {
         win.say(qsTr("No closed tabs to reopen"));
     }
 
-    function quit(event) {
-        if (quitting)
-            return;
-        const keepDrafts = App.settings.restore_session === true;
-        const ask = [];
-        for (let i = 0; i < docs.count; ++i) {
-            const d = docs.get(i);
-            if (d.modified && (d.path !== "" || !keepDrafts))
-                ask.push(i);
-        }
-        writeSession();
-        if (ask.length === 0)
-            return;
-        event.accepted = false;
-        confirm.ask(ask, () => {
-            quitting = true;
-            writeSession();
-            Qt.quit();
-        });
-    }
-
-    function writeSession() {
-        const out = [];
-        for (let i = 0; i < docs.count; ++i) {
-            const d = docs.get(i), ed = editorAt(i);
-            if (!ed)
-                continue;
-            const row = { cursor: ed.area.cursorPosition, language: d.language };
-            if (d.path)
-                row.path = d.path;
-            else if (ed.area.length > 0)
-                Object.assign(row, { text: ed.area.text, title: d.name, draft: d.draft });
-            else
-                continue;
-            out.push(row);
-        }
-        App.saveSession(out, Math.max(0, win.current));
-    }
-
-    /// Edits keep new documents safe: the session (with drafts) is written a moment later.
-    function touched() { saveSoon.restart(); }
-    Timer {
-        id: saveSoon
-        interval: 2500
-        onTriggered: act.writeSession()
-    }
+    /// "Save changes?" for documents `list`; `done` runs unless the person cancels.
+    function askSave(list, done) { confirm.ask(list, done); }
 
     FileDialog {
         id: openDlg

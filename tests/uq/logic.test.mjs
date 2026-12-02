@@ -39,7 +39,7 @@ test("manifest: the key pattern names every key the page sets", () => {
 test("manifest: the value pattern takes what the page sends and nothing that starts with -", () => {
   const set = manifest.command.find((c) => c.id === "config-set");
   const value = new RegExp(set.args[1].pattern);
-  for (const ok of ["true", "false", ...L.WRAP, ...L.INDENT, ...L.TAB_WIDTHS, "~/Notes", "/data/My Notes"])
+  for (const ok of ["true", "false", ...L.WRAP, ...L.INDENT, ...L.TAB_WIDTHS, ...L.AUTOSAVE, ...L.STARTUP, "~/Notes", "/data/My Notes"])
     assert.ok(value.test(ok), ok);
   for (const bad of ["-rf", "3", "on;rm", "relative/dir", "~/a\nb"])
     assert.ok(!value.test(bad), bad);
@@ -70,6 +70,8 @@ test("choices and input cleaning", () => {
   assert.equal(L.indexOf(L.TAB_WIDTHS, 8), 2);
   assert.equal(L.indexOf(L.WRAP, undefined), 0);
   assert.equal(L.WRAP.length, L.WRAP_LABELS.length);
+  assert.equal(L.AUTOSAVE.length, L.AUTOSAVE_LABELS.length);
+  assert.equal(L.STARTUP.length, L.STARTUP_LABELS.length);
   assert.equal(L.INDENT.length, L.INDENT_LABELS.length);
   assert.equal(L.cleanFolder("~/Notes/"), "~/Notes");
   assert.equal(L.cleanFolder("/data/My Notes"), "/data/My Notes");

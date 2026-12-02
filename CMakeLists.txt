@@ -72,6 +72,7 @@ qt_add_qml_module(uqword
         qml/Theme.qml
         qml/DiskBar.qml
         qml/DiskWatch.qml
+        qml/SessionKeeper.qml
         qml/Toast.qml
         qml/ThemedSwitch.qml
         qml/TopBar.qml
