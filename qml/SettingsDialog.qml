@@ -75,7 +75,7 @@ Dialog {
             Switch2 { label: qsTr("Remove spaces at line ends"); key: "trim_trailing" }
             Switch2 { label: qsTr("End with a line break"); key: "final_newline" }
             Choice { label: qsTr("Save by itself"); key: "autosave"; values: ["off", "leave", "pause"]; names: [qsTr("Never"), qsTr("When you switch away"), qsTr("After a pause in typing")] }
-            Choice { label: qsTr("When uQword starts"); key: "startup"; values: ["previous", "blank"]; names: [qsTr("Reopen what was open"), qsTr("Start with a blank page")] }
+            Choice { label: qsTr("When uQword starts"); key: "startup"; values: ["previous", "blank"]; names: [qsTr("What was open"), qsTr("A blank page")] }
             Hint { text: qsTr("Unsaved work is kept as you type, so it comes back after a crash or a logout either way.") }
             Heading { text: qsTr("Markdown and notes") }
             Switch2 { label: qsTr("Show Markdown formatted beside the text"); key: "markdown_preview" }
