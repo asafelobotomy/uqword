@@ -19,6 +19,9 @@
   </developer>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.1.1" date="2026-12-03">
+      <description><p>Shows under one heading in app menus.</p></description>
+    </release>
     <release version="0.1.0" date="2026-12-01">
       <description><p>First release: tabs, code colours, find and replace, line tools, formatted .odt documents, Vim and nano keys, auto save and crash recovery, Markdown preview and the Notes panel.</p></description>
     </release>
