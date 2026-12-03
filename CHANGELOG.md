@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 — 2026-12-03
+
+- **uQword shows under one heading in app menus.** Its launcher entry named two main categories (Utility and Development), so menus that group by category listed it twice; it is now `Utility;TextEditor;` (found in the 2026-12-03 audit).
+
 ## 0.1.0 — 2026-12-01
 
 First release: uQ's text editor, replacing KWrite and Marknote.
