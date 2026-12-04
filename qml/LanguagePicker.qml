@@ -59,13 +59,15 @@ Popup {
                 width: list.width
                 highlighted: ListView.isCurrentItem
                 onClicked: pop.choose(index)
-                background: Rectangle {
+                background: UqPick {
+                    id: pick
                     radius: Theme.radiusInner
-                    color: row.highlighted ? Qt.alpha(Theme.accent, 0.25) : row.hovered ? Qt.alpha(Theme.text, 0.06) : "transparent"
+                    selected: row.highlighted
+                    hovered: row.hovered
                 }
                 contentItem: RowLayout {
-                    Label { Layout.fillWidth: true; text: row.modelData.label; color: Theme.text; elide: Text.ElideRight }
-                    Label { text: row.modelData.section; color: Theme.textMuted; font.pointSize: Theme.smallSize }
+                    Label { Layout.fillWidth: true; text: row.modelData.label; color: pick.ink; elide: Text.ElideRight }
+                    Label { text: row.modelData.section; color: pick.inkMuted; font.pointSize: Theme.smallSize }
                 }
             }
         }

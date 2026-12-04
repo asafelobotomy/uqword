@@ -73,12 +73,13 @@ Rectangle {
             onClicked: indentMenu.popup()
             Menu {
                 id: indentMenu
-                MenuItem { text: qsTr("Indent with spaces"); checkable: true; checked: App.settings.indent === "spaces"; onTriggered: App.setSetting("indent", "spaces") }
-                MenuItem { text: qsTr("Indent with tabs"); checkable: true; checked: App.settings.indent === "tabs"; onTriggered: App.setSetting("indent", "tabs") }
+                delegate: UqMenuItem {}
+                UqMenuItem { text: qsTr("Indent with spaces"); checkable: true; checked: App.settings.indent === "spaces"; onTriggered: App.setSetting("indent", "spaces") }
+                UqMenuItem { text: qsTr("Indent with tabs"); checkable: true; checked: App.settings.indent === "tabs"; onTriggered: App.setSetting("indent", "tabs") }
                 MenuSeparator {}
                 Repeater {
                     model: ["2", "4", "8"]
-                    delegate: MenuItem {
+                    delegate: UqMenuItem {
                         required property string modelData
                         text: qsTr("Width %1").arg(modelData)
                         checkable: true
@@ -93,9 +94,10 @@ Rectangle {
             onClicked: encMenu.popup()
             Menu {
                 id: encMenu
+                delegate: UqMenuItem {}
                 Repeater {
                     model: ["UTF-8", "UTF-8 BOM", "UTF-16LE", "UTF-16BE", "ISO-8859-1"]
-                    delegate: MenuItem {
+                    delegate: UqMenuItem {
                         required property string modelData
                         text: qsTr("Save as %1").arg(modelData)
                         checkable: true
@@ -113,9 +115,10 @@ Rectangle {
             onClicked: eolMenu.popup()
             Menu {
                 id: eolMenu
+                delegate: UqMenuItem {}
                 Repeater {
                     model: [["LF", qsTr("Linux and macOS (LF)")], ["CRLF", qsTr("Windows (CRLF)")], ["CR", qsTr("Old Mac (CR)")]]
-                    delegate: MenuItem {
+                    delegate: UqMenuItem {
                         required property var modelData
                         text: modelData[1]
                         checkable: true

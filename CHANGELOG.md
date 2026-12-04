@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3 — 2026-12-04
+
+- **A choice looks the same as everywhere in uQ.** In every menu and drop-down list, the entry in effect (a ticked entry, the current style, font or size) is a solid fill in the accent colour with a frame, and the entry under the pointer or the keyboard is the same fill and frame seen through. The language picker, the notes list and the recent files on the start page follow it (uQ's `UqPick`, from `uq-consts` 1.1.0).
+
 ## 0.1.2 — 2026-12-04
 
 - **The mouse wheel only scrolls.** Turning the wheel with the pointer over the style, font or size box in the format bar, or a box in Settings, changed it. The wheel now scrolls the view and never changes a control (uQ's `uq-wheel` kit, pinned in `uq/native.toml`). An open drop-down list still scrolls. The page in uQ Settings gets the same fix with uQ 0.3.65.
