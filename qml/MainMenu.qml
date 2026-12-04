@@ -8,6 +8,7 @@ import "lines.js" as Lines
 // don't inherit the theme by themselves, so each sets the palette and font again.
 Menu {
     id: menu
+    delegate: UqMenuItem {}
     property var win
     property var actions
     readonly property var ed: win.editor
@@ -24,12 +25,13 @@ Menu {
             win.say(qsTr("Nothing to change"));
     }
 
-    MenuItem { text: qsTr("New"); onTriggered: menu.actions.newDocument() }
-    MenuItem { text: qsTr("New document (formatted)"); onTriggered: menu.actions.newRichDocument() }
-    MenuItem { text: qsTr("New note"); onTriggered: menu.actions.newNote("") }
-    MenuItem { text: qsTr("Open…"); onTriggered: menu.actions.openDialog() }
+    UqMenuItem { text: qsTr("New"); onTriggered: menu.actions.newDocument() }
+    UqMenuItem { text: qsTr("New document (formatted)"); onTriggered: menu.actions.newRichDocument() }
+    UqMenuItem { text: qsTr("New note"); onTriggered: menu.actions.newNote("") }
+    UqMenuItem { text: qsTr("Open…"); onTriggered: menu.actions.openDialog() }
     Menu {
         id: recentMenu
+        delegate: UqMenuItem {}
         title: qsTr("Open recent")
         palette: menu.palette
         font.family: Theme.fontUi
@@ -38,78 +40,81 @@ Menu {
         enabled: App.recent.length > 0
         Repeater {
             model: App.recent
-            delegate: MenuItem {
+            delegate: UqMenuItem {
                 required property string modelData
                 text: modelData.replace(App.homeFolder(), "~")
                 onTriggered: menu.actions.openFiles([modelData], 0)
             }
         }
         MenuSeparator {}
-        MenuItem { text: qsTr("Clear the list"); onTriggered: App.clearRecent() }
+        UqMenuItem { text: qsTr("Clear the list"); onTriggered: App.clearRecent() }
     }
     MenuSeparator {}
-    MenuItem { text: qsTr("Save"); enabled: menu.ed !== null; onTriggered: menu.actions.save(menu.win.current) }
-    MenuItem { text: qsTr("Save as…"); enabled: menu.ed !== null; onTriggered: menu.actions.saveAs(menu.win.current) }
-    MenuItem { text: qsTr("Save all"); onTriggered: menu.actions.saveAll() }
+    UqMenuItem { text: qsTr("Save"); enabled: menu.ed !== null; onTriggered: menu.actions.save(menu.win.current) }
+    UqMenuItem { text: qsTr("Save as…"); enabled: menu.ed !== null; onTriggered: menu.actions.saveAs(menu.win.current) }
+    UqMenuItem { text: qsTr("Save all"); onTriggered: menu.actions.saveAll() }
     Menu {
+        delegate: UqMenuItem {}
         title: qsTr("Export")
         palette: menu.palette
         font.family: Theme.fontUi
         font.pointSize: Theme.bodySize
         enabled: menu.ed !== null
-        MenuItem { text: qsTr("As PDF…"); onTriggered: menu.actions.exportDoc("pdf") }
-        MenuItem {
+        UqMenuItem { text: qsTr("As PDF…"); onTriggered: menu.actions.exportDoc("pdf") }
+        UqMenuItem {
             text: qsTr("As a web page…")
             enabled: menu.ed !== null && (menu.ed.isMarkdown || menu.ed.isRich)
             onTriggered: menu.actions.exportDoc("html")
         }
     }
     MenuSeparator {}
-    MenuItem { text: qsTr("Find and replace…"); enabled: menu.ed !== null; onTriggered: menu.win.find(true) }
-    MenuItem { text: qsTr("Go to line…"); enabled: menu.ed !== null; onTriggered: menu.win.goToLine() }
-    MenuItem { text: qsTr("Language…"); enabled: menu.ed !== null; onTriggered: menu.win.pickLanguage() }
+    UqMenuItem { text: qsTr("Find and replace…"); enabled: menu.ed !== null; onTriggered: menu.win.find(true) }
+    UqMenuItem { text: qsTr("Go to line…"); enabled: menu.ed !== null; onTriggered: menu.win.goToLine() }
+    UqMenuItem { text: qsTr("Language…"); enabled: menu.ed !== null; onTriggered: menu.win.pickLanguage() }
     Menu {
+        delegate: UqMenuItem {}
         title: qsTr("Lines")
         palette: menu.palette
         font.family: Theme.fontUi
         font.pointSize: Theme.bodySize
         enabled: menu.canEdit
         width: 270
-        MenuItem { text: qsTr("Sort A to Z (F9)"); onTriggered: menu.lines((t, s, e) => Lines.sortLines(t, s, e, false)) }
-        MenuItem { text: qsTr("Sort Z to A"); onTriggered: menu.lines((t, s, e) => Lines.sortLines(t, s, e, true)) }
-        MenuItem { text: qsTr("Remove duplicate lines"); onTriggered: menu.lines(Lines.uniqueLines) }
-        MenuItem { text: qsTr("Remove blank lines"); onTriggered: menu.lines(Lines.dropBlankLines) }
-        MenuItem { text: qsTr("Remove spaces at line ends"); onTriggered: menu.lines(Lines.trimLines) }
+        UqMenuItem { text: qsTr("Sort A to Z (F9)"); onTriggered: menu.lines((t, s, e) => Lines.sortLines(t, s, e, false)) }
+        UqMenuItem { text: qsTr("Sort Z to A"); onTriggered: menu.lines((t, s, e) => Lines.sortLines(t, s, e, true)) }
+        UqMenuItem { text: qsTr("Remove duplicate lines"); onTriggered: menu.lines(Lines.uniqueLines) }
+        UqMenuItem { text: qsTr("Remove blank lines"); onTriggered: menu.lines(Lines.dropBlankLines) }
+        UqMenuItem { text: qsTr("Remove spaces at line ends"); onTriggered: menu.lines(Lines.trimLines) }
         MenuSeparator {}
-        MenuItem { text: qsTr("UPPER CASE (Ctrl+U)"); onTriggered: menu.lines((t, s, e) => Lines.changeCase(t, s, e, "upper")) }
-        MenuItem { text: qsTr("lower case (Ctrl+Shift+U)"); onTriggered: menu.lines((t, s, e) => Lines.changeCase(t, s, e, "lower")) }
-        MenuItem { text: qsTr("Title Case"); onTriggered: menu.lines((t, s, e) => Lines.changeCase(t, s, e, "title")) }
+        UqMenuItem { text: qsTr("UPPER CASE (Ctrl+U)"); onTriggered: menu.lines((t, s, e) => Lines.changeCase(t, s, e, "upper")) }
+        UqMenuItem { text: qsTr("lower case (Ctrl+Shift+U)"); onTriggered: menu.lines((t, s, e) => Lines.changeCase(t, s, e, "lower")) }
+        UqMenuItem { text: qsTr("Title Case"); onTriggered: menu.lines((t, s, e) => Lines.changeCase(t, s, e, "title")) }
     }
     Menu {
+        delegate: UqMenuItem {}
         title: qsTr("View")
         palette: menu.palette
         font.family: Theme.fontUi
         font.pointSize: Theme.bodySize
         width: 270
-        MenuItem {
+        UqMenuItem {
             text: qsTr("Wrap long lines")
             checkable: true
             checked: menu.ed !== null && menu.ed.wrapping
             onTriggered: App.setSetting("word_wrap", checked ? "on" : "off")
         }
-        MenuItem {
+        UqMenuItem {
             text: qsTr("Line numbers")
             checkable: true
             checked: App.settings.line_numbers === true
             onTriggered: App.setSetting("line_numbers", checked ? "true" : "false")
         }
-        MenuItem {
+        UqMenuItem {
             text: qsTr("Show spaces and line ends")
             checkable: true
             checked: App.settings.show_whitespace === true
             onTriggered: App.setSetting("show_whitespace", checked ? "true" : "false")
         }
-        MenuItem {
+        UqMenuItem {
             text: qsTr("Markdown preview")
             checkable: true
             checked: App.settings.markdown_preview === true
@@ -117,15 +122,15 @@ Menu {
         }
     }
     MenuSeparator {}
-    MenuItem { text: qsTr("Settings…"); onTriggered: menu.win.openSettings() }
-    MenuItem {
+    UqMenuItem { text: qsTr("Settings…"); onTriggered: menu.win.openSettings() }
+    UqMenuItem {
         text: qsTr("Make uQword the default editor")
         visible: !App.isDefault
         height: visible ? implicitHeight : 0
         onTriggered: App.makeDefault()
     }
     MenuSeparator {}
-    MenuItem { text: qsTr("Close tab"); enabled: menu.ed !== null; onTriggered: menu.actions.close(menu.win.current) }
-    MenuItem { text: qsTr("Reopen closed tab"); enabled: menu.actions.closed.length > 0; onTriggered: menu.actions.reopenClosed() }
-    MenuItem { text: qsTr("Quit"); onTriggered: menu.win.close() }
+    UqMenuItem { text: qsTr("Close tab"); enabled: menu.ed !== null; onTriggered: menu.actions.close(menu.win.current) }
+    UqMenuItem { text: qsTr("Reopen closed tab"); enabled: menu.actions.closed.length > 0; onTriggered: menu.actions.reopenClosed() }
+    UqMenuItem { text: qsTr("Quit"); onTriggered: menu.win.close() }
 }

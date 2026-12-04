@@ -58,7 +58,7 @@ Rectangle {
             height: parent.height
             spacing: 2
 
-            ComboBox {
+            UqCombo {
                 Layout.preferredWidth: 124
                 Layout.preferredHeight: 30
                 focusPolicy: Qt.NoFocus
@@ -66,7 +66,7 @@ Rectangle {
                 currentIndex: Math.min(3, bar.fmt.heading || 0)
                 onActivated: i => bar.run((s, e) => bar.rich.setHeading(s, e, i))
             }
-            ComboBox {
+            UqCombo {
                 id: family
                 Layout.preferredWidth: 170
                 Layout.preferredHeight: 30
@@ -76,7 +76,7 @@ Rectangle {
                 displayText: bar.fmt.family || ""
                 onActivated: i => bar.run((s, e) => bar.rich.setFamily(s, e, family.model[i]))
             }
-            ComboBox {
+            UqCombo {
                 id: size
                 Layout.preferredWidth: 72
                 Layout.preferredHeight: 30

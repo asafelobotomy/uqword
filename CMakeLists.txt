@@ -92,6 +92,9 @@ qt_add_qml_module(uqword
         qml/Toast.qml
         qml/ThemedSwitch.qml
         qml/TopBar.qml
+        qml/UqCombo.qml
+        qml/UqMenuItem.qml
+        qml/UqPick.qml
         qml/UqThemeBase.qml
         qml/lines.js
         qml/logic.js

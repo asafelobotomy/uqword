@@ -139,7 +139,7 @@ Dialog {
         property string key
         property var values: []
         property var names: []
-        ComboBox {
+        UqCombo {
             Layout.preferredWidth: 210
             model: ch.names
             currentIndex: Math.max(0, ch.values.indexOf(String(App.settings[ch.key])))

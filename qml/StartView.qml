@@ -59,10 +59,9 @@ Item {
                 Layout.fillWidth: true
                 hoverEnabled: true
                 onClicked: start.openRecent(modelData)
-                background: Rectangle {
-                    radius: Theme.radiusControl
-                    color: Theme.text
-                    opacity: row.down ? 0.12 : row.hovered ? 0.06 : 0
+                background: UqPick {
+                    hovered: row.hovered
+                    focused: row.visualFocus
                 }
                 contentItem: RowLayout {
                     Label {

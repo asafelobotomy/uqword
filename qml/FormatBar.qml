@@ -34,7 +34,7 @@ Rectangle {
         anchors.rightMargin: 8
         spacing: 2
 
-        ComboBox {
+        UqCombo {
             id: style
             Layout.preferredWidth: 140
             Layout.preferredHeight: 30

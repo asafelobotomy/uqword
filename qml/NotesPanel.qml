@@ -86,10 +86,9 @@ Rectangle {
                 ToolTip.visible: hovered
                 ToolTip.delay: 900
                 ToolTip.text: modelData.path
-                background: Rectangle {
-                    radius: Theme.radiusControl
-                    color: Theme.text
-                    opacity: row.down ? 0.12 : row.hovered ? 0.06 : 0
+                background: UqPick {
+                    hovered: row.hovered
+                    focused: row.visualFocus
                 }
                 contentItem: ColumnLayout {
                     spacing: 2
