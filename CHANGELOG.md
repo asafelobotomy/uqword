@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 — 2026-12-04
+
+- **The mouse wheel only scrolls.** Turning the wheel with the pointer over the style, font or size box in the format bar, or a box in Settings, changed it. The wheel now scrolls the view and never changes a control (uQ's `uq-wheel` kit, pinned in `uq/native.toml`). An open drop-down list still scrolls. The page in uQ Settings gets the same fix with uQ 0.3.65.
+
 ## 0.1.1 — 2026-12-03
 
 - **uQword shows under one heading in app menus.** Its launcher entry named two main categories (Utility and Development), so menus that group by category listed it twice; it is now `Utility;TextEditor;` (found in the 2026-12-03 audit).
