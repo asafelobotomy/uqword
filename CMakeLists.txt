@@ -42,6 +42,7 @@ target_link_libraries(uqword_core PUBLIC Qt6::Core Qt6::Gui PRIVATE Qt6::CorePri
 
 qt_add_executable(uqword
     src/main.cpp
+    src/uqwheel_quick.cpp src/uqwheel.h
     src/app.cpp src/app.h
     src/editorhelper.cpp src/editorhelper.h
     src/linenumbers.cpp src/linenumbers.h
