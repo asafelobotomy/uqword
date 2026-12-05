@@ -1,0 +1,32 @@
+# uQword as a Flatpak, on the KDE runtime (Qt 6 and KSyntaxHighlighting come with it). Built in
+# CI (.github/workflows/flatpak.yml) and attached to each release as uqword.flatpak.
+app-id: io.github.asafelobotomy.uqword
+runtime: org.kde.Platform
+runtime-version: '6.11'
+sdk: org.kde.Sdk
+command: uqword
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # A text editor opens and saves files anywhere, and reopens the last session's files.
+  - --filesystem=host
+  # uQ's theme (tokens.json). The folder above theme/: uqd swaps theme/ on every change.
+  - --filesystem=~/.local/state/uq:ro
+cleanup:
+  - /include
+  - /lib/cmake
+  - /lib/pkgconfig
+  # uQ's Settings page, launcher provider and diag codes are read from /usr/share/uq on the
+  # host; inside the sandbox they are unused.
+  - /share/uq
+modules:
+  - name: uqword
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DUQWORD_TESTS=OFF
+    sources:
+      - type: dir
+        path: ../..

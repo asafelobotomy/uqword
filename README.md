@@ -77,6 +77,8 @@ node --test 'tests/**/*.test.mjs'
 
 From the AUR: `uqword`. Bindle installs it as part of uQ's apps.
 
+On other distributions: each release has `uqword.flatpak` (Flathub's KDE runtime). Install it with `flatpak install --user uqword.flatpak`. It follows uQ's theme when uQ is there. Saving a file as administrator needs pkexec on the host, so that one button does not work in the Flatpak. `packaging/flatpak/` holds the manifest; CI builds it and checks that it opens a window.
+
 ## Licence
 
 GPL-3.0-or-later.
