@@ -79,6 +79,8 @@ From the AUR: `uqword`. Bindle installs it as part of uQ's apps.
 
 On other distributions: each release has `uqword.flatpak` (Flathub's KDE runtime). Install it with `flatpak install --user uqword.flatpak`. It follows uQ's theme when uQ is there. Saving a file as administrator needs pkexec on the host, so that one button does not work in the Flatpak. `packaging/flatpak/` holds the manifest; CI builds it and checks that it opens a window.
 
+Or the AppImage: each release also has `uqword-x86_64.AppImage`, one file that runs on any x86_64 distribution (built on Arch with every library it needs, the C library included). Make it executable and run it. It follows uQ's theme too, but it doesn't add itself to the app menu or the file associations; an AppImage manager such as Gear Lever does that. `packaging/appimage/` holds the build; CI builds it on Arch and checks that it opens a window on Ubuntu.
+
 ## Licence
 
 GPL-3.0-or-later.
