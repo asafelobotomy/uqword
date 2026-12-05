@@ -87,12 +87,11 @@ Dialog {
                     onEditingFinished: if (text !== App.settings.notes) dlg.set("notes", text)
                 }
             }
-            Label {
+            UqErrorLine {
                 id: note
                 Layout.fillWidth: true
                 Layout.margins: 18
                 visible: text !== ""
-                color: Theme.error
                 wrapMode: Text.Wrap
             }
             Row2 {
