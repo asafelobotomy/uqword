@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **A Flatpak for other distributions.** Each release gets `uqword.flatpak`, built on Flathub's KDE runtime (6.11). Saving as administrator needs pkexec on the host, so it is the one thing the Flatpak cannot do. CI builds it on every pull request, installs it and checks that it opens a window and follows a uQ theme change. The AUR package stays the way to install on Arch.
+- **uq-theme 1.2.0.** Inside a Flatpak the app reads uQ's theme from the host's `~/.local/state/uq`, not its own sandbox folder.
+
 ## 0.1.3 — 2026-12-04
 
 - **A choice looks the same as everywhere in uQ.** In every menu and drop-down list, the entry in effect (a ticked entry, the current style, font or size) is a solid fill in the accent colour with a frame, and the entry under the pointer or the keyboard is the same fill and frame seen through. The language picker, the notes list and the recent files on the start page follow it (uQ's `UqPick`, from `uq-consts` 1.1.0).
