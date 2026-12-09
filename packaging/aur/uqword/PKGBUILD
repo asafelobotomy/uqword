@@ -4,7 +4,7 @@
 # published copy (version and checksum filled in, plus .SRCINFO) into its `aur` artifact.
 
 pkgname=uqword
-pkgver=0.2.1
+pkgver=0.2.2
 pkgrel=1
 pkgdesc="uQ's text editor: notes, plain text and code in a Qt Quick window that follows the uQ theme"
 arch=('x86_64' 'aarch64')

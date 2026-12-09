@@ -140,3 +140,28 @@ test("ago reads like a person would say it", () => {
   assert.equal(L.ago(new Date(2026, 10, 12).getTime(), now), "12 Nov");
   assert.equal(L.ago(new Date(2025, 10, 12).getTime(), now), "12 Nov 2025");
 });
+
+test("the preview opens only web and mail links", () => {
+  for (const ok of ["https://example.org/a", "HTTP://example.org", "mailto:a@example.org"])
+    assert.equal(M.safeLink(ok), true, ok);
+  for (const no of ["file:///etc/passwd", "/home/me/x.desktop", "javascript:alert(1)", "smb://host/x", "ssh://h", "", null, "notes.md"])
+    assert.equal(M.safeLink(no), false, String(no));
+});
+
+test("the preview never fetches a picture from the network", () => {
+  const p = M.previewSource;
+  assert.equal(p("a ![cat](https://t.example/p.png) b"), "a [cat](https://t.example/p.png) b");
+  assert.equal(p("![](http://t.example/p.png \"t\")"), "[picture](http://t.example/p.png)");
+  assert.equal(p("![x](<//t.example/p.png>)"), "[x](//t.example/p.png)");
+  assert.equal(p("![x](smb://host/share/p.png)"), "[x](smb://host/share/p.png)");
+  assert.equal(p('see <img alt="x" src="https://t.example/p.png" width=1>'), "see [picture](https://t.example/p.png)");
+  assert.equal(p("<IMG SRC=https://t.example/p.png>"), "[picture](https://t.example/p.png)");
+  assert.equal(p("![logo][l]\n\n[l]: https://t.example/p.png"), "[logo][l]\n\n[l]: https://t.example/p.png");
+  assert.equal(p("![Logo]\n\n[logo]: https://t.example/p.png"), "[Logo]\n\n[logo]: https://t.example/p.png");
+  assert.equal(p("![logo][]\n\n[logo]: <https://t.example/p.png>"), "[logo][logo]\n\n[logo]: <https://t.example/p.png>");
+  // pictures on this computer stay, and so does a ``` block
+  for (const keep of ["![a](pics/a.png)", "![a](/home/me/a.png)", "![a](file:///home/me/a.png)", "![a](data:image/png;base64,AAAA)",
+                      '<img src="pics/a.png">', "![a][l]\n\n[l]: pics/a.png", "```\n![cat](https://t.example/p.png)\n```", "plain [link](https://example.org)"])
+    assert.equal(p(keep), keep);
+  assert.equal(p("```\ncode\n```\n![c](https://t.example/p.png)"), "```\ncode\n```\n[c](https://t.example/p.png)");
+});

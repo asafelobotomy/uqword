@@ -95,3 +95,48 @@ function toggleCheck(text, pos) {
     const at = l.start + m[1].length;
     return { start: at, end: at + 1, text: m[2] === " " ? "x" : " ", selStart: pos, selEnd: pos };
 }
+
+/// Links the preview opens when clicked: web pages and mail only, never a local file or
+/// another program's address (a note from elsewhere could point at either).
+function safeLink(url) {
+    return /^(https?:\/\/|mailto:)/i.test(String(url || "").trim());
+}
+
+/// True for a picture address that would be fetched from somewhere else: any scheme but
+/// file: and data:, or "//host/…". Paths beside the note are local.
+function remotePicture(url) {
+    url = String(url || "").trim();
+    return url.startsWith("//") || (/^[a-z][a-z0-9+.-]*:/i.test(url) && !/^(file|data):/i.test(url));
+}
+
+/// The text the preview shows. Pictures that would come from the network become plain links,
+/// so opening a note never contacts a server (which would tell it when and where the note
+/// was read). Pictures on this computer stay, and so does anything in a ``` block.
+function previewSource(text) {
+    text = String(text || "");
+    const defs = {};
+    text.replace(/^[ \t]{0,3}\[([^\]]+)\]:[ \t]*<?([^\s>]+)>?/gm, (m, label, url) => {
+        defs[label.trim().toLowerCase()] = url;
+        return m;
+    });
+    const viaDef = label => remotePicture(defs[String(label).trim().toLowerCase()]);
+    const fix = part => part
+        .replace(/!\[([^\]]*)\]\(\s*<?([^)\s>]+)>?(\s+("[^"]*"|'[^']*'|\([^)]*\)))?\s*\)/g,
+            (m, alt, url) => remotePicture(url) ? "[" + (alt || "picture") + "](" + url + ")" : m)
+        .replace(/!\[([^\]]*)\]\[([^\]]*)\]/g,
+            (m, alt, label) => viaDef(label || alt) ? "[" + (alt || "picture") + "][" + (label || alt) + "]" : m)
+        .replace(/!\[([^\]]+)\](?![\[(])/g, (m, label) => viaDef(label) ? "[" + label + "]" : m)
+        .replace(/<img\b[^>]*>/gi, m => {
+            const src = /\bsrc\s*=\s*("([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(m);
+            const url = src ? (src[2] || src[3] || src[4] || "") : "";
+            return remotePicture(url) ? "[picture](" + url + ")" : m;
+        });
+    let fenced = false;
+    return text.split("\n").map(line => {
+        if (/^[ \t]{0,3}(```|~~~)/.test(line)) {
+            fenced = !fenced;
+            return line;
+        }
+        return fenced ? line : fix(line);
+    }).join("\n");
+}

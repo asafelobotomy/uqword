@@ -19,6 +19,9 @@
   </developer>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.2" date="2026-12-09">
+      <description><p>The Markdown preview shows pictures only from this computer and opens only web and mail links.</p></description>
+    </release>
     <release version="0.2.1" date="2026-12-07">
       <description><p>uQ's shared kits at 1.2.0; nothing looks or works differently.</p></description>
     </release>
