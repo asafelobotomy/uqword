@@ -1,8 +1,11 @@
 import QtQuick
 import QtQuick.Controls
 import Uqword
+import "markdown.js" as Md
 
 // Markdown shown formatted, a moment after typing stops (so long notes stay quick to type).
+// Pictures are shown only from this computer and links open only web pages and mail
+// (Md.previewSource, Md.safeLink): a note from elsewhere reaches nothing by being read.
 Flickable {
     id: preview
     property string source
@@ -14,10 +17,10 @@ Flickable {
     Timer {
         id: settle
         interval: 200
-        onTriggered: doc.text = preview.source
+        onTriggered: doc.text = Md.previewSource(preview.source)
     }
     onSourceChanged: settle.restart()
-    Component.onCompleted: doc.text = source
+    Component.onCompleted: doc.text = Md.previewSource(source)
 
     TextEdit {
         id: doc
@@ -32,9 +35,12 @@ Flickable {
         selectionColor: Theme.selection
         font.family: Theme.fontUi
         font.pointSize: Theme.bodySize + 1
-        onLinkActivated: link => Qt.openUrlExternally(link)
+        onLinkActivated: link => {
+            if (Md.safeLink(link))
+                Qt.openUrlExternally(link);
+        }
         HoverHandler {
-            cursorShape: doc.hoveredLink ? Qt.PointingHandCursor : Qt.IBeamCursor
+            cursorShape: Md.safeLink(doc.hoveredLink) ? Qt.PointingHandCursor : Qt.IBeamCursor
         }
     }
 }
