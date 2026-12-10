@@ -22,7 +22,7 @@ qt_standard_project_setup(REQUIRES 6.7)
 # Everything that needs no window: settings, files, find/replace, notes, the session, the
 # default app, the code colours. The CLI subcommands and the tests use only this.
 add_library(uqword_core STATIC
-    src/config.cpp src/config.h
+    src/config.cpp src/uqsettings.cpp src/uqsettings.h src/uqmimeapps.cpp src/uqmimeapps.h src/config.h
     src/fileio.cpp src/fileio.h
     src/textops.cpp src/textops.h
     src/notes.cpp src/notes.h
