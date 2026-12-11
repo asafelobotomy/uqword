@@ -124,6 +124,13 @@ SettingsPage {
         }
     }
 
+    headerItems: [
+        QQC2.Button {
+            text: "Open uQword"
+            onClicked: page.ctx.openApp("io.github.asafelobotomy.uqword.desktop")
+        }
+    ]
+
     banners: [
         ErrorCard {
             visible: page.configError !== ""
@@ -144,16 +151,13 @@ SettingsPage {
             SettingRow {
                 settingId: "default"
                 label: page.defaults && page.defaults.ok ? page.defaults.summary : "Checking…"
+                iconName: "emblem-default-symbolic"
                 highlight: page.highlight
                 QQC2.Button {
                     text: "Make uQword the default"
                     visible: !!page.defaults && page.defaults.ok && !page.defaults.isDefault
                     enabled: page.workingKey === ""
                     onClicked: page.makeDefault()
-                }
-                QQC2.Button {
-                    text: "Open uQword"
-                    onClicked: page.ctx.openApp("io.github.asafelobotomy.uqword.desktop")
                 }
             }
             UqLabel {
@@ -173,13 +177,14 @@ SettingsPage {
             Pick {
                 key: "word_wrap"
                 label: "Wrap long lines"
+                iconName: "format-justify-left"
                 values: Logic.WRAP
                 names: Logic.WRAP_LABELS
             }
-            Toggle { key: "line_numbers"; label: "Line numbers" }
-            Toggle { key: "highlight_line"; label: "Shade the current line" }
-            Toggle { key: "show_whitespace"; label: "Show spaces, tabs and line ends" }
-            Toggle { key: "markdown_preview"; label: "Show Markdown formatted beside the text" }
+            Toggle { key: "line_numbers"; label: "Line numbers"; iconName: "format-list-ordered" }
+            Toggle { key: "highlight_line"; label: "Shade the current line"; iconName: "edit-select-text" }
+            Toggle { key: "show_whitespace"; label: "Show spaces, tabs and line ends"; iconName: "format-text-code" }
+            Toggle { key: "markdown_preview"; label: "Show Markdown formatted beside the text"; iconName: "view-split-left-right" }
         }
 
         SettingsCard {
@@ -189,6 +194,7 @@ SettingsPage {
             Pick {
                 key: "keys"
                 label: "Editing keys"
+                iconName: "input-keyboard"
                 values: Logic.KEYS
                 names: Logic.KEYS_LABELS
                 HelpTip { tip: "Vim: modes, motions and : commands (Esc, i, :w). nano: Ctrl+K cuts a line, Ctrl+U pastes, Ctrl+O saves." }
@@ -196,34 +202,38 @@ SettingsPage {
             Pick {
                 key: "indent"
                 label: "Tab key inserts"
+                iconName: "format-indent-more"
                 values: Logic.INDENT
                 names: Logic.INDENT_LABELS
             }
             Pick {
                 key: "tab_width"
                 label: "Tab width"
+                iconName: "format-indent-less"
                 values: Logic.TAB_WIDTHS
                 names: Logic.TAB_WIDTHS
             }
-            Toggle { key: "auto_indent"; label: "Keep the indent on a new line" }
-            Toggle { key: "auto_pairs"; label: "Close brackets and quotes" }
+            Toggle { key: "auto_indent"; label: "Keep the indent on a new line"; iconName: "format-indent-more" }
+            Toggle { key: "auto_pairs"; label: "Close brackets and quotes"; iconName: "code-context" }
         }
 
         SettingsCard {
             title: "Saving"
             iconName: "document-save"
 
-            Toggle { key: "trim_trailing"; label: "Remove spaces at line ends" }
-            Toggle { key: "final_newline"; label: "End files with a line break" }
+            Toggle { key: "trim_trailing"; label: "Remove spaces at line ends"; iconName: "edit-clear" }
+            Toggle { key: "final_newline"; label: "End files with a line break"; iconName: "format-text-direction-ltr" }
             Pick {
                 key: "autosave"
                 label: "Save by itself"
+                iconName: "document-save"
                 values: Logic.AUTOSAVE
                 names: Logic.AUTOSAVE_LABELS
             }
             Pick {
                 key: "startup"
                 label: "When uQword starts"
+                iconName: "document-open-recent"
                 values: Logic.STARTUP
                 names: Logic.STARTUP_LABELS
                 HelpTip { tip: "Unsaved work is kept as you type, so it comes back after a crash or a logout either way." }
@@ -247,6 +257,7 @@ SettingsPage {
             SettingRow {
                 settingId: "notes"
                 label: "Folder"
+                iconName: "folder"
                 highlight: page.highlight
                 QQC2.TextField {
                     id: folder
