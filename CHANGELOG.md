@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.4 — 2026-12-11
+
+- **Settings page looks like uQ's own.** An icon on every setting row in its uQ Settings page, as uQ's own rows have.
+
 ## 0.2.3 — 2026-12-11
 
 - Menus, drop-downs and messages come from uQ's shared controls (uq-qml 1.0.0), so they look and behave as in the other uQ apps.
