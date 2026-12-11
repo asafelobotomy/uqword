@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.3 — 2026-12-11
+
+- Menus, drop-downs and messages come from uQ's shared controls (uq-qml 1.0.0), so they look and behave as in the other uQ apps.
+- Settings and Make default use uQ's shared code (uq-qtapp 1.0.0) to read and write the settings file and `mimeapps.list`; the keys and file types are unchanged.
+
 ## 0.2.2 — 2026-12-09
 
 - **The Markdown preview reaches nothing by being read.** A picture that would be fetched from the network (`![x](https://…)`, an `<img>` tag, a reference-style picture) is shown as a plain link, so opening a note from elsewhere never contacts a server. Pictures on this computer are shown as before.
