@@ -55,6 +55,8 @@ Item {
     Shortcut { sequences: [StandardKey.FindNext, "F3"]; onActivated: keys.win.findAgain(false) }
     Shortcut { sequences: [StandardKey.FindPrevious, "Shift+F3"]; onActivated: keys.win.findAgain(true) }
     Shortcut { sequences: ["Ctrl+G"]; enabled: !keys.nano; onActivated: keys.win.goToLine() }
+    // nano's own: M-G (Ctrl+G is nano's help)
+    Shortcut { sequences: ["Alt+G"]; enabled: keys.nano; onActivated: keys.win.goToLine() }
     Shortcut { sequences: ["Ctrl+Shift+L"]; onActivated: keys.win.pickLanguage() }
     Shortcut { sequences: ["Ctrl+Shift+N"]; onActivated: keys.win.toggleNotes() }
     Shortcut { sequences: [StandardKey.ZoomIn, "Ctrl+="]; onActivated: keys.win.zoom = Math.min(3, keys.win.zoom + 0.1) }

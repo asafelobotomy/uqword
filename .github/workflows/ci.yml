@@ -52,6 +52,7 @@ jobs:
       - run: scripts/check-uq-native.sh
       # Every source file is within 400 lines of code (uQ's uq-loc)
       - run: scripts/check-loc.sh
+      - run: scripts/check-uq-nav.sh
       - name: The window types, saves, and keeps a draft
         run: sh tests/gui/smoke.sh build shots
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

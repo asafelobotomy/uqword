@@ -63,6 +63,7 @@ Rectangle {
                 ToolTip.delay: 700
                 ToolTip.text: path
                 onClicked: bar.win.current = index
+// uq-nav: Ctrl+W closes the tab (Shortcuts.qml)
                 TapHandler {
                     acceptedButtons: Qt.MiddleButton
                     onTapped: bar.actions.close(tab.index)
