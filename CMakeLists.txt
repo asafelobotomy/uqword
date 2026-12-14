@@ -96,6 +96,8 @@ qt_add_qml_module(uqword
         qml/UqMenuItem.qml
         qml/UqPick.qml
         qml/UqCopy.qml
+        qml/UqTapArea.qml
+        qml/UqFocusRing.qml
         qml/UqErrorLine.qml
         qml/UqThemeBase.qml
         qml/lines.js

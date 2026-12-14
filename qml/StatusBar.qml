@@ -47,6 +47,7 @@ Rectangle {
         Small {
             text: bar.ed ? Logic.position(bar.ed.line, bar.ed.column,
                                           Math.abs(bar.ed.area.selectionEnd - bar.ed.area.selectionStart)) : ""
+// uq-nav: Ctrl+G (Alt+G with nano keys) goes to a line (Shortcuts.qml)
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: bar.win.goToLine() }
         }
         Small { text: "·"; visible: bar.countText !== "" }

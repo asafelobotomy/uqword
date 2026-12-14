@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 — 2026-12-14
+
+- **Every click has a keyboard path**, so a mouse alone, a keyboard alone and a controller alone (which uQ turns into arrows, Return, Escape and Tab) do the same things:
+  - The text and highlight colour pickers take the keyboard: Tab goes through the colours, Return or Space picks one, with uQ's focus ring.
+  - With nano keys, Alt+G (nano's M-G) goes to a line, as Ctrl+G does with the standard keys.
+- CI: uQ's uq-nav kit (`scripts/check-uq-nav.sh`) fails the build on a click target the keyboard can't reach.
+
 ## 0.2.4 — 2026-12-11
 
 - **Settings page looks like uQ's own.** An icon on every setting row in its uQ Settings page, as uQ's own rows have.

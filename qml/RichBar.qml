@@ -141,6 +141,8 @@ Rectangle {
         Popup {
             id: pop
             y: sw.height + 4
+            // The keyboard comes along: Tab goes through the colours, Return or Space picks one.
+            focus: true
             padding: 8
             background: Rectangle { color: Theme.surface; radius: Theme.radius; border.color: Theme.border }
             contentItem: Grid {
@@ -154,10 +156,10 @@ Rectangle {
                         width: 22; height: 22; radius: 4
                         color: modelData
                         border.color: Theme.border
-                        MouseArea {
+                        UqTapArea {
                             anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: { pop.close(); bar.run((s, e) => bar.rich.setColor(s, e, parent.color, sw.fill)); }
+                            name: qsTr("Colour %1").arg(parent.modelData)
+                            onActivated: { pop.close(); bar.run((s, e) => bar.rich.setColor(s, e, parent.color, sw.fill)); }
                         }
                     }
                 }
