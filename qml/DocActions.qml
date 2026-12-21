@@ -98,8 +98,10 @@ Item {
     }
 
     function openDialog() {
-        openDlg.currentFolder = win.doc && win.doc.path ? App.toUrl(App.folderOf(win.doc.path)) : openDlg.currentFolder;
-        openDlg.open();
+        const dlg = openDlg.get();
+        if (win.doc && win.doc.path)
+            dlg.currentFolder = App.toUrl(App.folderOf(win.doc.path));
+        dlg.open();
     }
 
     function newNote(title) {
@@ -184,11 +186,12 @@ Item {
         const ed = editorAt(i);
         const folder = d.path ? App.folderOf(d.path)
                               : (ed.isMarkdown ? App.toPath(App.notesFolder) : App.homeFolder());
-        saveDlg.currentFolder = App.toUrl(folder);
+        const dlg = saveDlg.get();
+        dlg.currentFolder = App.toUrl(folder);
         const suggested = d.rich ? Logic.suggestName(ed.plainText(), false).replace(/\.[^.]*$/, "") + ".odt"
                                  : Logic.suggestName(ed.area.text, ed.isMarkdown);
-        saveDlg.selectedFile = App.toUrl(folder + "/" + (d.path ? d.name : suggested));
-        saveDlg.open();
+        dlg.selectedFile = App.toUrl(folder + "/" + (d.path ? d.name : suggested));
+        dlg.open();
     }
     function savedAs(url) {
         const i = saveAsIndex, then = saveAsThen;
@@ -233,11 +236,12 @@ Item {
     function exportDoc(format) {
         if (!win.editor)
             return;
-        exportDlg.format = format;
+        const dlg = exportDlg.get();
+        dlg.format = format;
         const base = (win.doc.name || "Untitled").replace(/\.[^.]*$/, "");
-        exportDlg.selectedFile = App.toUrl((win.doc.path ? App.folderOf(win.doc.path) : App.homeFolder())
-                                           + "/" + base + "." + format);
-        exportDlg.open();
+        dlg.selectedFile = App.toUrl((win.doc.path ? App.folderOf(win.doc.path) : App.homeFolder())
+                                     + "/" + base + "." + format);
+        dlg.open();
     }
 
     // ---- closing
@@ -247,7 +251,7 @@ Item {
             return;
         const d = docs.get(i);
         if (d.modified && !(d.readOnly && !d.path)) {
-            confirm.ask([i], () => remove(i));
+            confirm.get().ask([i], () => remove(i));
             return;
         }
         remove(i);
@@ -283,44 +287,52 @@ Item {
     }
 
     /// "Save changes?" for documents `list`; `done` runs unless the person cancels.
-    function askSave(list, done) { confirm.ask(list, done); }
+    function askSave(list, done) { confirm.get().ask(list, done); }
 
-    FileDialog {
+    Lazy {
         id: openDlg
-        title: qsTr("Open")
-        fileMode: FileDialog.OpenFiles
-        nameFilters: [qsTr("Text and code (*)"), qsTr("Markdown (*.md *.markdown)"), qsTr("Text (*.txt *.log)")]
-        onAccepted: act.openFiles(selectedFiles, 0)
+        FileDialog {
+            title: qsTr("Open")
+            fileMode: FileDialog.OpenFiles
+            nameFilters: [qsTr("Text and code (*)"), qsTr("Markdown (*.md *.markdown)"), qsTr("Text (*.txt *.log)")]
+            onAccepted: act.openFiles(selectedFiles, 0)
+        }
     }
-    FileDialog {
+    Lazy {
         id: saveDlg
-        title: qsTr("Save as")
-        fileMode: FileDialog.SaveFile
-        onAccepted: act.savedAs(selectedFile)
-        onRejected: {
-            const then = act.saveAsThen;
-            act.saveAsIndex = -1;
-            act.saveAsThen = null;
-            if (then) then(false);
+        FileDialog {
+            title: qsTr("Save as")
+            fileMode: FileDialog.SaveFile
+            onAccepted: act.savedAs(selectedFile)
+            onRejected: {
+                const then = act.saveAsThen;
+                act.saveAsIndex = -1;
+                act.saveAsThen = null;
+                if (then) then(false);
+            }
         }
     }
-    FileDialog {
+    Lazy {
         id: exportDlg
-        property string format: "pdf"
-        title: format === "pdf" ? qsTr("Export as PDF") : qsTr("Export as HTML")
-        fileMode: FileDialog.SaveFile
-        nameFilters: format === "pdf" ? [qsTr("PDF (*.pdf)")] : [qsTr("Web page (*.html)")]
-        onAccepted: {
-            const ed = act.win.editor;
-            const e = App.exportDocument(selectedFile, ed.area.text, ed.isRich ? "rich" : ed.isMarkdown ? "markdown" : "plain",
-                                         act.win.doc.name);
-            act.win.say(e === "" ? qsTr("Exported %1").arg(App.toPath(selectedFile).split("/").pop())
-                                 : qsTr("Couldn't export: %1").arg(e));
+        FileDialog {
+            property string format: "pdf"
+            title: format === "pdf" ? qsTr("Export as PDF") : qsTr("Export as HTML")
+            fileMode: FileDialog.SaveFile
+            nameFilters: format === "pdf" ? [qsTr("PDF (*.pdf)")] : [qsTr("Web page (*.html)")]
+            onAccepted: {
+                const ed = act.win.editor;
+                const e = App.exportDocument(selectedFile, ed.area.text, ed.isRich ? "rich" : ed.isMarkdown ? "markdown" : "plain",
+                                             act.win.doc.name);
+                act.win.say(e === "" ? qsTr("Exported %1").arg(App.toPath(selectedFile).split("/").pop())
+                                     : qsTr("Couldn't export: %1").arg(e));
+            }
         }
     }
-    ConfirmClose {
+    Lazy {
         id: confirm
-        docs: act.docs
-        actions: act
+        ConfirmClose {
+            docs: act.docs
+            actions: act
+        }
     }
 }

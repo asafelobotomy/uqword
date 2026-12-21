@@ -141,11 +141,16 @@ Rectangle {
             iconName: "menu"
             tip: qsTr("Menu")
             size: 34
-            onClicked: menu.popup(this, width - menu.width, height)
-            MainMenu {
+            onClicked: {
+                const m = menu.get();
+                m.popup(this, width - m.width, height);
+            }
+            Lazy {
                 id: menu
-                win: bar.win
-                actions: bar.actions
+                MainMenu {
+                    win: bar.win
+                    actions: bar.actions
+                }
             }
         }
     }

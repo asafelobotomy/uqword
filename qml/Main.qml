@@ -192,24 +192,27 @@ ApplicationWindow {
 
     function find(replace) { if (editor) findBar.open(replace, editor.area.selectedText); }
     function findAgain(backward) { findBar.step(backward); }
-    function goToLine() { if (editor) goTo.open(); }
-    function pickLanguage() { if (editor) languages.open(); }
+    function goToLine() { if (editor) goTo.get().open(); }
+    function pickLanguage() { if (editor) languages.get().open(); }
     function toggleNotes() {
         notesOpen = !notesOpen;
         if (notesOpen)
             notes.refresh();
     }
 
-    GoToLine {
+    Lazy {
         id: goTo
-        editor: win.editor
+        GoToLine { editor: win.editor }
     }
-    LanguagePicker {
+    Lazy {
         id: languages
-        onPicked: name => actions.setLanguage(name)
+        LanguagePicker { onPicked: name => actions.setLanguage(name) }
     }
-    SettingsDialog { id: settingsDialog }
-    function openSettings() { settingsDialog.open(); }
+    Lazy {
+        id: settingsDialog
+        SettingsDialog {}
+    }
+    function openSettings() { settingsDialog.get().open(); }
 
     Toast { id: toast }
 

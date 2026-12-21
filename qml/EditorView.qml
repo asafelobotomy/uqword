@@ -210,9 +210,9 @@ Item {
         color: Theme.border
     }
 
-    MarkdownPreview {
-        visible: view.previewShown
+    Loader {
+        active: view.previewShown
         anchors { left: flick.right; leftMargin: 1; right: parent.right; top: parent.top; bottom: parent.bottom }
-        source: view.previewShown ? area.text : ""
+        sourceComponent: MarkdownPreview { source: area.text }
     }
 }
