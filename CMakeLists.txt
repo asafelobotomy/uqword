@@ -68,6 +68,7 @@ qt_add_qml_module(uqword
         qml/GoToLine.qml
         qml/IconButton.qml
         qml/LanguagePicker.qml
+        qml/Lazy.qml
         qml/Main.qml
         qml/MainMenu.qml
         qml/MarkdownPreview.qml

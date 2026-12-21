@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1 — 2026-12-21
+
+- **Opens about a third faster.** Settings, the menu, the file dialogs and the other dialogs are built the first time you open them, not before the window shows.
+
 ## 0.3.0 — 2026-12-14
 
 - **Every click has a keyboard path**, so a mouse alone, a keyboard alone and a controller alone (which uQ turns into arrows, Return, Escape and Tab) do the same things:
