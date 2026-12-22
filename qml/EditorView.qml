@@ -98,7 +98,6 @@ Item {
 
         TextArea.flickable: TextArea {
             id: area
-            Accessible.name: qsTr("Text")
             textFormat: view.rich ? TextEdit.RichText : TextEdit.PlainText
             wrapMode: view.wrapping ? TextEdit.Wrap : TextEdit.NoWrap
             readOnly: view.readOnly

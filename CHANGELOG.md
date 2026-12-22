@@ -2,7 +2,7 @@
 
 ## 0.3.5 — 2026-12-22
 
-- Screen readers say what each tab, the text itself and every search and settings field is. A tab with changes says that it isn't saved.
+- Screen readers say what each tab and every search and settings field is. A tab with changes says that it isn't saved.
 
 ## 0.3.4 — 2026-12-22
 
