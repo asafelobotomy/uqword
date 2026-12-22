@@ -20,6 +20,7 @@ Rectangle {
                 required property var modelData
                 spacing: 5
                 Text {
+                    textFormat: Text.PlainText
                     text: modelData[0]
                     color: Theme.accentText
                     font.family: Theme.fontMono
@@ -29,6 +30,7 @@ Rectangle {
                     Rectangle { anchors.fill: parent; z: -1; radius: 3; color: Theme.accent }
                 }
                 Text {
+                    textFormat: Text.PlainText
                     text: modelData[1]
                     color: Theme.textMuted
                     font.pointSize: Theme.bodySize - 1

@@ -86,7 +86,8 @@ Rectangle {
                 onClicked: panel.openNote(modelData.path)
                 ToolTip.visible: hovered
                 ToolTip.delay: 900
-                ToolTip.text: modelData.path
+                // "<" + U+2060: this control would take text that looks like HTML as HTML.
+                ToolTip.text: modelData.path.replace(/</g, "<\u2060")
                 background: UqPick {
                     hovered: row.hovered
                     focused: row.visualFocus
@@ -96,12 +97,14 @@ Rectangle {
                     RowLayout {
                         Label {
                             Layout.fillWidth: true
+                            textFormat: Text.PlainText
                             text: row.modelData.title
                             elide: Text.ElideRight
                             color: Theme.text
                             font.weight: Font.DemiBold
                         }
                         Label {
+                            textFormat: Text.PlainText
                             text: Logic.ago(row.modelData.modified, list.now)
                             color: Theme.textMuted
                             font.pointSize: Theme.smallSize
@@ -110,6 +113,7 @@ Rectangle {
                     Label {
                         Layout.fillWidth: true
                         visible: text !== ""
+                        textFormat: Text.PlainText
                         text: row.modelData.snippet
                         color: Theme.textMuted
                         font.pointSize: Theme.smallSize
@@ -127,6 +131,7 @@ Rectangle {
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
                 color: Theme.textMuted
+                textFormat: Text.PlainText
                 text: search.text ? qsTr("No notes with “%1”. Press Enter to start one.").arg(search.text)
                                   : qsTr("No notes yet. Notes are Markdown files in %1.").arg(App.notesFolder)
             }
@@ -134,6 +139,7 @@ Rectangle {
 
         Label {
             Layout.fillWidth: true
+            textFormat: Text.PlainText
             text: App.notesFolder
             elide: Text.ElideMiddle
             color: Theme.textMuted

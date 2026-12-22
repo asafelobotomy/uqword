@@ -33,6 +33,7 @@ Rectangle {
             Layout.fillWidth: true
             wrapMode: Text.Wrap
             color: Theme.text
+            textFormat: Text.PlainText
             text: bar.kind === "gone"
                   ? qsTr("%1 was deleted or moved. Your text is still here; saving writes the file again.").arg(bar.name)
                   : bar.kind === "recovered"

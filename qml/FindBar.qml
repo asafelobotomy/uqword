@@ -123,12 +123,14 @@ Rectangle {
                 Layout.minimumWidth: 90
                 horizontalAlignment: Text.AlignHCenter
                 color: bar.problem || (query.text && bar.matchCount === 0) ? Theme.error : Theme.textMuted
+                textFormat: Text.PlainText
                 text: bar.problem ? qsTr("Not valid")
                       : !query.text ? "" : bar.matchCount === 0 ? qsTr("No matches")
                       : bar.matchIndex > 0 ? qsTr("%1 of %2").arg(bar.matchIndex).arg(bar.matchCount)
                       : (bar.matchCount === 1 ? qsTr("1 match") : qsTr("%1 matches").arg(bar.matchCount))
                 ToolTip.visible: bar.problem !== "" && hover.hovered
-                ToolTip.text: bar.problem
+                // "<" + U+2060: this control would take text that looks like HTML as HTML.
+                ToolTip.text: (bar.problem || "").replace(/</g, "<\u2060")
                 HoverHandler { id: hover }
             }
             IconButton { iconName: "chevron-up"; tip: qsTr("Previous (Shift+F3)"); size: 30; onClicked: bar.step(true) }

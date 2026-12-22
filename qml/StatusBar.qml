@@ -151,6 +151,7 @@ Rectangle {
         }
         contentItem: Label {
             id: lbl
+            textFormat: Text.PlainText
             text: chip.text
             horizontalAlignment: Text.AlignHCenter
             color: Theme.textMuted

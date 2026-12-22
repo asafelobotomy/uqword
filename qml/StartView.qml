@@ -65,11 +65,13 @@ Item {
                 }
                 contentItem: RowLayout {
                     Label {
+                        textFormat: Text.PlainText
                         text: row.modelData.split("/").pop()
                         color: Theme.text
                     }
                     Label {
                         Layout.fillWidth: true
+                        textFormat: Text.PlainText
                         text: row.modelData.replace(App.homeFolder(), "~")
                         elide: Text.ElideMiddle
                         color: Theme.textMuted
