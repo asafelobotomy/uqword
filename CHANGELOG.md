@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Changed settings stand out.** In the app's settings and on its page in uQ Settings, a setting that isn't at its default is tinted, and a button beside it says what the default is and puts it back. The highlighter button in uQ Settings turns the marks off everywhere.
+
 ## 0.3.1 — 2026-12-21
 
 - **Opens about a third faster.** Settings, the menu, the file dialogs and the other dialogs are built the first time you open them, not before the window shows.

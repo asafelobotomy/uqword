@@ -27,6 +27,8 @@ class App : public QObject {
     QML_SINGLETON
     Q_PROPERTY(uqtheme::Watcher *theme READ theme CONSTANT)
     Q_PROPERTY(QVariantMap settings READ settings NOTIFY settingsChanged)
+    /// Each setting's default: the settings window marks the ones that differ.
+    Q_PROPERTY(QVariantMap defaults READ defaults CONSTANT)
     Q_PROPERTY(QStringList recent READ recent NOTIFY recentChanged)
     Q_PROPERTY(QVariantList languages READ languages NOTIFY syntaxReloaded)
     Q_PROPERTY(QString notesFolder READ notesFolder NOTIFY settingsChanged)
@@ -42,6 +44,7 @@ public:
 
     uqtheme::Watcher *theme() { return &m_theme; }
     QVariantMap settings() const { return m_settings; }
+    QVariantMap defaults() const;
     QStringList recent() const { return m_session.recent(); }
     QVariantList languages() const;
     QString notesFolder() const;

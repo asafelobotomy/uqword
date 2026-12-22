@@ -94,6 +94,7 @@ qt_add_qml_module(uqword
         qml/ThemedSwitch.qml
         qml/TopBar.qml
         qml/UqCombo.qml
+        qml/UqChangedMark.qml
         qml/UqMenuItem.qml
         qml/UqPick.qml
         qml/UqCopy.qml

@@ -72,6 +72,19 @@ Item {
             loader.item.ctx = fake.ctx;
         }
 
+        function test_marks_what_was_changed_and_puts_it_back() {
+            fake.commands = Object.assign({}, root.answers, { config: { code: 0, output: { settings: [
+                            { key: "indent", value: "tabs", default: "spaces" }] } } });
+            fake.calls = [];
+            loader.source = "";
+            loader.source = root.pageUrl;
+            loader.item.ctx = fake.ctx;
+            tryVerify(() => loader.item.changedSettings["indent"] === "Spaces");
+            loader.item.resetSetting("indent");
+            tryVerify(() => fake.calls.some(c => c[1] === "config-reset"));
+            compare(fake.calls.find(c => c[1] === "config-reset")[2], ["indent"]);
+        }
+
         function test_reads_and_shows() {
             tryCompare(row("default"), "label", "Text opens in KWrite, Markdown in Marknote.");
             compare(fake.calls[0], ["watch", "config"]);
