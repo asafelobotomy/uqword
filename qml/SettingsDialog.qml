@@ -47,6 +47,7 @@ Dialog {
                 function words(value) { return value || Theme.fontMono; }
                 TextField {
                     Layout.preferredWidth: 200
+                    Accessible.name: qsTr("Font")
                     placeholderText: Theme.fontMono
                     text: App.settings.font_family || ""
                     onEditingFinished: if (text !== (App.settings.font_family || "")) dlg.set("font_family", text)
@@ -88,6 +89,7 @@ Dialog {
                 key: "notes"
                 TextField {
                     Layout.preferredWidth: 220
+                    Accessible.name: qsTr("Notes folder")
                     text: App.settings.notes || ""
                     onEditingFinished: if (text !== App.settings.notes) dlg.set("notes", text)
                 }

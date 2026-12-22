@@ -62,6 +62,7 @@ Rectangle {
                 ToolTip.visible: hovered && path !== ""
                 ToolTip.delay: 700
                 ToolTip.text: path
+                Accessible.name: tab.name + (tab.modified ? ", " + qsTr("not saved") : "")
                 onClicked: bar.win.current = index
 // uq-nav: Ctrl+W closes the tab (Shortcuts.qml)
                 TapHandler {

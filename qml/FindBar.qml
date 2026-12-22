@@ -109,6 +109,7 @@ Rectangle {
                 Layout.fillWidth: true
                 Layout.maximumWidth: 420
                 placeholderText: qsTr("Find")
+                Accessible.name: placeholderText
                 color: bar.problem ? Theme.error : Theme.text
                 selectByMouse: true
                 onTextEdited: bar.searchFromCursor()
@@ -150,6 +151,7 @@ Rectangle {
                 Layout.fillWidth: true
                 Layout.maximumWidth: 420
                 placeholderText: regexBtn.checked ? qsTr("Replace with (\\1 for a group)") : qsTr("Replace with")
+                Accessible.name: placeholderText
                 selectByMouse: true
                 Keys.onReturnPressed: bar.replaceOne()
                 Keys.onEscapePressed: bar.hide()

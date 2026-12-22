@@ -39,6 +39,7 @@ Popup {
             id: field
             Layout.fillWidth: true
             placeholderText: qsTr("Language")
+            Accessible.name: placeholderText
             onTextEdited: list.currentIndex = 0
             Keys.onDownPressed: list.incrementCurrentIndex()
             Keys.onUpPressed: list.decrementCurrentIndex()
