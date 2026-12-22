@@ -61,7 +61,8 @@ Rectangle {
                 hoverEnabled: true
                 ToolTip.visible: hovered && path !== ""
                 ToolTip.delay: 700
-                ToolTip.text: path
+                // "<" + U+2060: this control would take text that looks like HTML as HTML.
+                ToolTip.text: path.replace(/</g, "<\u2060")
                 Accessible.name: tab.name + (tab.modified ? ", " + qsTr("not saved") : "")
                 onClicked: bar.win.current = index
 // uq-nav: Ctrl+W closes the tab (Shortcuts.qml)
@@ -93,6 +94,7 @@ Rectangle {
                     Label {
                         Layout.fillWidth: true
                         Layout.leftMargin: 6
+                        textFormat: Text.PlainText
                         text: tab.name
                         elide: Text.ElideMiddle
                         color: tab.isCurrent ? Theme.text : Theme.textMuted

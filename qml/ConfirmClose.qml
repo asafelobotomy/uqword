@@ -30,6 +30,7 @@ Dialog {
         border.color: Theme.border
     }
     header: Label {
+        textFormat: Text.PlainText
         text: dlg.title
         padding: 20
         bottomPadding: 0
@@ -45,6 +46,7 @@ Dialog {
             Layout.fillWidth: true
             wrapMode: Text.Wrap
             color: Theme.textMuted
+            textFormat: Text.PlainText
             text: {
                 const n = [];
                 for (const i of dlg.indexes)

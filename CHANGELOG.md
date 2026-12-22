@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.6 — 2026-12-22
+
+- **Text from outside, such as a file name, is shown as plain text.** Before, text written like a web page could make the app load a picture from the internet.
+
 ## 0.3.5 — 2026-12-22
 
 - Screen readers say what each tab and every search and settings field is. A tab with changes says that it isn't saved.

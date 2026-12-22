@@ -137,7 +137,7 @@ Dialog {
         Layout.rightMargin: 18
         Layout.minimumHeight: 38
         spacing: 12
-        Label { Layout.fillWidth: true; text: row.label; color: Theme.text; wrapMode: Text.Wrap }
+        Label { Layout.fillWidth: true; textFormat: Text.PlainText; text: row.label; color: Theme.text; wrapMode: Text.Wrap }
         UqChangedMark {
             on: Theme.tokens.highlightChanged !== false
             changed: row.key !== "" && String(App.settings[row.key]) !== String(App.defaults[row.key])

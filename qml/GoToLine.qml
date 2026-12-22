@@ -29,6 +29,7 @@ Popup {
     contentItem: ColumnLayout {
         spacing: 8
         Label {
+            textFormat: Text.PlainText
             text: pop.editor ? qsTr("Go to line (1 to %1)").arg(pop.editor.helper.lineCount) : ""
             color: Theme.textMuted
         }

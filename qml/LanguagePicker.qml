@@ -67,8 +67,8 @@ Popup {
                     hovered: row.hovered
                 }
                 contentItem: RowLayout {
-                    Label { Layout.fillWidth: true; text: row.modelData.label; color: pick.ink; elide: Text.ElideRight }
-                    Label { text: row.modelData.section; color: pick.inkMuted; font.pointSize: Theme.smallSize }
+                    Label { Layout.fillWidth: true; textFormat: Text.PlainText; text: row.modelData.label; color: pick.ink; elide: Text.ElideRight }
+                    Label { textFormat: Text.PlainText; text: row.modelData.section; color: pick.inkMuted; font.pointSize: Theme.smallSize }
                 }
             }
         }

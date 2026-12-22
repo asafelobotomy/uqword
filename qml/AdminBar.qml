@@ -32,6 +32,7 @@ Rectangle {
             Layout.fillWidth: true
             wrapMode: Text.Wrap
             color: Theme.text
+            textFormat: Text.PlainText
             text: bar.admin
                   ? qsTr("Editing %1 as administrator. Saving asks for your password.").arg(bar.name)
                   : qsTr("%1 belongs to the system, so it opened read-only.").arg(bar.name)
