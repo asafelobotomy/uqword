@@ -34,7 +34,7 @@ Dialog {
         note.text = e;
     }
 
-    contentItem: ScrollView {
+    contentItem: UqScrollView {
         clip: true
         contentWidth: availableWidth
         ColumnLayout {

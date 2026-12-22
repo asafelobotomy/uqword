@@ -12,7 +12,7 @@ Flickable {
     clip: true
     contentHeight: doc.implicitHeight + 32
     boundsBehavior: Flickable.StopAtBounds
-    ScrollBar.vertical: ScrollBar { minimumSize: 0.04 }
+    ScrollBar.vertical: UqScrollBar {}
 
     Timer {
         id: settle

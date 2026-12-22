@@ -51,12 +51,12 @@ Popup {
             clip: true
             model: pop.shown
             highlightMoveDuration: 0
-            ScrollBar.vertical: ScrollBar {}
+            ScrollBar.vertical: UqScrollBar {}
             delegate: ItemDelegate {
                 id: row
                 required property var modelData
                 required property int index
-                width: list.width
+                width: list.width - list.ScrollBar.vertical.room
                 highlighted: ListView.isCurrentItem
                 onClicked: pop.choose(index)
                 background: UqPick {
