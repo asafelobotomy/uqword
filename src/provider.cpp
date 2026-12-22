@@ -133,7 +133,7 @@ int runProvider(int argc, char **argv)
     QDBusConnection bus = QDBusConnection::sessionBus();
     if (!bus.registerObject(QStringLiteral("/org/uq/Launcher1"), &root)
             || !bus.registerService(QLatin1String(kBusName))) {
-        qWarning().noquote() << QStringLiteral("uqword provider: can't take %1 on the session bus: %2")
+        qWarning().noquote() << QStringLiteral("[UQWORD-004] can't take %1 on the session bus: %2")
                                     .arg(QLatin1String(kBusName), bus.lastError().message());
         return 1;
     }
