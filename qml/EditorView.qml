@@ -93,8 +93,8 @@ Item {
         width: (view.width - gutter.width) * (view.previewShown ? 0.5 : 1)
         clip: true
         boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: ScrollBar { minimumSize: 0.04 }
-        ScrollBar.horizontal: ScrollBar { minimumSize: 0.04 }
+        ScrollBar.vertical: UqScrollBar {}
+        ScrollBar.horizontal: UqScrollBar {}
 
         TextArea.flickable: TextArea {
             id: area

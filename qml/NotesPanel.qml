@@ -73,13 +73,13 @@ Rectangle {
             spacing: 2
             model: panel.items
             boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: ScrollBar {}
+            ScrollBar.vertical: UqScrollBar {}
             readonly property real now: Date.now()
 
             delegate: ItemDelegate {
                 id: row
                 required property var modelData
-                width: list.width
+                width: list.width - list.ScrollBar.vertical.room
                 hoverEnabled: true
                 padding: 8
                 onClicked: panel.openNote(modelData.path)
