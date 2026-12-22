@@ -36,6 +36,7 @@ Popup {
             id: field
             Layout.fillWidth: true
             placeholderText: qsTr("Line, or line:column")
+            Accessible.name: placeholderText
             validator: RegularExpressionValidator { regularExpression: /\d{0,9}(:\d{0,6})?/ }
             onAccepted: pop.go()
         }

@@ -55,6 +55,7 @@ Rectangle {
             id: search
             Layout.fillWidth: true
             placeholderText: qsTr("Search notes")
+            Accessible.name: placeholderText
             selectByMouse: true
             onTextEdited: searchSoon.restart()
             Keys.onReturnPressed: {
