@@ -77,6 +77,14 @@ App *App::create(QQmlEngine *, QJSEngine *)
     return s_instance;
 }
 
+QVariantMap App::defaults() const
+{
+    QVariantMap d;
+    for (const Key &k : keys())
+        d.insert(k.name, k.fallback);
+    return d;
+}
+
 void App::loadSettings()
 {
     m_config.load();

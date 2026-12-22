@@ -90,3 +90,13 @@ test("failure and notes summary", () => {
   assert.match(L.notesSummary({ code: 0, output: { notes: [] } }, "~/Notes"), /^No notes in ~\/Notes yet\./);
   assert.equal(L.notesSummary({ error: "x" }, "~/Notes"), "");
 });
+
+test("changed names the default of each row that isn't at it", () => {
+  const settings = [
+    { key: "indent", value: "tabs", default: "spaces" },
+    { key: "font_family", value: "x", default: "y" },
+    { key: "other", value: true, default: true },
+  ];
+  assert.deepEqual({ ...L.changed(settings) }, { indent: "Spaces" });
+  assert.deepEqual({ ...L.changed([]) }, {});
+});

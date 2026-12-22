@@ -28,7 +28,7 @@ function parseConfig(result) {
     for (const s of out.settings)
         if (UqPage.isObject(s) && typeof s.key === "string")
             values[s.key] = s.value;
-    return { ok: true, values: values };
+    return { ok: true, values: values, settings: out.settings };
 }
 
 /// `uqword default status --json` -> {ok, isDefault, summary}.
@@ -99,4 +99,15 @@ function notesSummary(result, folder) {
         return "No notes in " + folder + " yet. New notes from uQword's Notes panel go there.";
     const newest = UqPage.clip(notes[0].title || notes[0].name || "", 60);
     return UqPage.plural(notes.length, "note", "notes") + " in " + folder + ". Newest: " + newest + ".";
+}
+
+// The choices as the page names them, and the settings that have no row here.
+var WORDS = { word_wrap: [WRAP, WRAP_LABELS], indent: [INDENT, INDENT_LABELS], keys: [KEYS, KEYS_LABELS],
+              autosave: [AUTOSAVE, AUTOSAVE_LABELS], startup: [STARTUP, STARTUP_LABELS] };
+var ELSEWHERE = ["font_family", "font_size"];
+
+/// The rows of the page that aren't at their default, {key: the default in words}, from the
+/// settings `config show` lists: Settings marks them.
+function changed(settings) {
+    return UqPage.changedFrom((settings || []).filter(s => s && ELSEWHERE.indexOf(s.key) < 0), WORDS);
 }

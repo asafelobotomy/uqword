@@ -43,6 +43,8 @@ Dialog {
             Heading { text: qsTr("Text") }
             Row2 {
                 label: qsTr("Font")
+                key: "font_family"
+                function words(value) { return value || Theme.fontMono; }
                 TextField {
                     Layout.preferredWidth: 200
                     placeholderText: Theme.fontMono
@@ -52,6 +54,8 @@ Dialog {
             }
             Row2 {
                 label: qsTr("Size")
+                key: "font_size"
+                function words(value) { return value || qsTr("uQ's"); }
                 SpinBox {
                     from: 0; to: 48
                     value: App.settings.font_size ? Number(App.settings.font_size) : 0
@@ -81,6 +85,7 @@ Dialog {
             Switch2 { label: qsTr("Show Markdown formatted beside the text"); key: "markdown_preview" }
             Row2 {
                 label: qsTr("Notes folder")
+                key: "notes"
                 TextField {
                     Layout.preferredWidth: 220
                     text: App.settings.notes || ""
@@ -117,17 +122,32 @@ Dialog {
         font.pointSize: Theme.bodySize - 1
     }
     component Row2: RowLayout {
+        id: row
         property string label
+        /// The setting the row holds; "" for a row that isn't one.
+        property string key: ""
+        /// A default in words, as the row's control shows it.
+        function words(value) {
+            return value === true ? qsTr("On") : value === false ? qsTr("Off") : String(value ?? "");
+        }
         Layout.fillWidth: true
         Layout.leftMargin: 18
         Layout.rightMargin: 18
         Layout.minimumHeight: 38
         spacing: 12
-        Label { Layout.fillWidth: true; text: parent.label; color: Theme.text; wrapMode: Text.Wrap }
+        Label { Layout.fillWidth: true; text: row.label; color: Theme.text; wrapMode: Text.Wrap }
+        UqChangedMark {
+            on: Theme.tokens.highlightChanged !== false
+            changed: row.key !== "" && String(App.settings[row.key]) !== String(App.defaults[row.key])
+            defaultText: row.words(App.defaults[row.key])
+            settingName: row.label
+            accent: Theme.accent
+            radius: Theme.radius
+            onPutBack: dlg.set(row.key, String(App.defaults[row.key]))
+        }
     }
     component Switch2: Row2 {
         id: sw
-        property string key
         ThemedSwitch {
             checked: App.settings[sw.key] === true
             onToggled: dlg.set(sw.key, checked ? "true" : "false")
@@ -135,9 +155,11 @@ Dialog {
     }
     component Choice: Row2 {
         id: ch
-        property string key
         property var values: []
         property var names: []
+        function words(value) {
+            return ch.names[ch.values.indexOf(String(value))] ?? String(value);
+        }
         UqCombo {
             Layout.preferredWidth: 210
             model: ch.names
