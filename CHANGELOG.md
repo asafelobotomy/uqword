@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Every problem this app can report has a way out in uQ's Settings › Problems (uQ 0.3.110): a button that fixes it, a page to open or a command to copy. A crash record can be read only by you.
+- When look=see>do_ can't list your recent documents, uQ says so and what to do.
+
 ## 0.3.1 — 2026-12-21
 
 - **Opens about a third faster.** Settings, the menu, the file dialogs and the other dialogs are built the first time you open them, not before the window shows.
