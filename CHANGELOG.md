@@ -1,9 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.3.3 — 2026-12-22
 
 - Every problem this app can report has a way out in uQ's Settings › Problems: a button that fixes it, a page to open or a command to copy. A crash record can be read only by you.
 - When look=see>do_ can't list your recent documents, uQ says so and what to do.
+
+## 0.3.2 — 2026-12-22
+
+- **Changed settings stand out.** In the app's settings and on its page in uQ Settings, a setting that isn't at its default is tinted, and a button beside it says what the default is and puts it back. The highlighter button in uQ Settings turns the marks off everywhere.
 
 ## 0.3.1 — 2026-12-21
 
