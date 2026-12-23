@@ -61,7 +61,7 @@ Rectangle {
             UqCombo {
                 Layout.preferredWidth: 124
                 Layout.preferredHeight: 30
-                focusPolicy: Qt.NoFocus
+                focusPolicy: Qt.TabFocus
                 model: [qsTr("Body text"), qsTr("Heading 1"), qsTr("Heading 2"), qsTr("Heading 3")]
                 currentIndex: Math.min(3, bar.fmt.heading || 0)
                 onActivated: i => bar.run((s, e) => bar.rich.setHeading(s, e, i))
@@ -70,7 +70,7 @@ Rectangle {
                 id: family
                 Layout.preferredWidth: 170
                 Layout.preferredHeight: 30
-                focusPolicy: Qt.NoFocus
+                focusPolicy: Qt.TabFocus
                 model: Qt.fontFamilies()
                 currentIndex: Math.max(0, model.indexOf(bar.fmt.family || ""))
                 displayText: bar.fmt.family || ""
@@ -80,7 +80,7 @@ Rectangle {
                 id: size
                 Layout.preferredWidth: 72
                 Layout.preferredHeight: 30
-                focusPolicy: Qt.NoFocus
+                focusPolicy: Qt.TabFocus
                 model: bar.sizes
                 displayText: bar.fmt.size ? String(Math.round(bar.fmt.size * 10) / 10) : ""
                 onActivated: i => bar.run((s, e) => bar.rich.setSize(s, e, bar.sizes[i]))
@@ -166,7 +166,7 @@ Rectangle {
                 Button {
                     text: sw.fill ? qsTr("None") : qsTr("Auto")
                     flat: true
-                    focusPolicy: Qt.NoFocus
+                    focusPolicy: Qt.TabFocus
                     onClicked: { pop.close(); bar.run((s, e) => bar.rich.setColor(s, e, "transparent", sw.fill)); }
                 }
             }

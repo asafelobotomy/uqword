@@ -81,7 +81,9 @@ ApplicationWindow {
         spacing: 0
 
         TopBar {
+            id: topBar
             Layout.fillWidth: true
+            Keys.onEscapePressed: win.toText()
             win: win
             docs: docs
             actions: actions
@@ -105,11 +107,13 @@ ApplicationWindow {
         }
 
         FormatBar {
+            Keys.onEscapePressed: win.toText()
             Layout.fillWidth: true
             visible: win.editor !== null && win.editor.isMarkdown && !win.editor.readOnly
             editor: win.editor
         }
         RichBar {
+            Keys.onEscapePressed: win.toText()
             Layout.fillWidth: true
             visible: win.editor !== null && win.editor.isRich && !win.editor.readOnly
             editor: visible ? win.editor : null
@@ -183,12 +187,28 @@ ApplicationWindow {
             visible: win.editor !== null && App.settings.keys === "nano" && win.editor.modal.nanoHelp
         }
         StatusBar {
+            Keys.onEscapePressed: win.toText()
             Layout.fillWidth: true
             visible: win.editor !== null
             win: win
             actions: actions
         }
     }
+
+    function toText() { if (editor) editor.focusText(); }
+    /// F6: from the text to the first button of the top bar, and back.
+    function switchArea() {
+        if (editor && !editor.area.activeFocus)
+            editor.focusText();
+        else
+            topBar.nextItemInFocusChain().forceActiveFocus(Qt.TabFocusReason);
+    }
+    // A focused button that hides or can't be pressed any more (Save, once saved) leaves the keys
+    // with nothing on screen: the text takes them.
+    readonly property bool keysLost: active && (!activeFocusItem || activeFocusItem === contentItem
+                                                || !activeFocusItem.parent || !activeFocusItem.visible)
+    onKeysLostChanged: Qt.callLater(keepKeys)
+    function keepKeys() { if (keysLost) toText(); }
 
     function find(replace) { if (editor) findBar.open(replace, editor.area.selectedText); }
     function findAgain(backward) { findBar.step(backward); }

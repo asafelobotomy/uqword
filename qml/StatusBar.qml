@@ -141,13 +141,16 @@ Rectangle {
     component Chip: AbstractButton {
         id: chip
         hoverEnabled: true
-        focusPolicy: Qt.NoFocus
+        focusPolicy: Qt.TabFocus
+        Keys.onReturnPressed: click()
+        Keys.onEnterPressed: click()
         implicitHeight: 22
         implicitWidth: lbl.implicitWidth + 16
         background: Rectangle {
             radius: Theme.radiusInner
-            color: Theme.text
-            opacity: chip.down ? 0.16 : chip.hovered ? 0.08 : 0
+            color: Qt.alpha(Theme.text, chip.down ? 0.16 : chip.hovered ? 0.08 : 0)
+            border.color: Theme.accent
+            border.width: chip.visualFocus ? 2 : 0
         }
         contentItem: Label {
             id: lbl
