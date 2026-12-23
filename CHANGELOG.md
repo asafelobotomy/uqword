@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0 — 2026-12-23
+
+- **The buttons can be reached with the keyboard.** Tab writes in the text, so **F6** goes to the top bar; from there Tab goes through every button, the formatting bar and the status bar, and a ring shows where you are. Enter or Space presses one. F6 or Escape goes back to the text, and so does a button that is done, such as Save.
+
 ## 0.3.6 — 2026-12-22
 
 - **Text from outside, such as a file name, is shown as plain text.** Before, text written like a web page could make the app load a picture from the internet.

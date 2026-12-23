@@ -24,6 +24,8 @@ takes the place of KWrite and Marknote on uQ.
   until you choose. Ctrl+Shift+T reopens a closed tab where you were.
 - **Markdown**: a formatting bar (headings, bold, italic, lists, check boxes, links, tables) and a
   live preview beside the text. Ctrl+Return ticks a check box.
+- **Keyboard only**: Tab writes in the text, so F6 goes to the buttons (Tab through them, Enter
+  presses one) and F6 or Escape goes back.
 - **Notes** (Ctrl+Shift+N): a panel listing the Markdown and text files in a notes folder
   (`~/Documents/Notes` by default), newest first, with search and a New note button.
 - **Formatted documents** (New document (formatted), or open an `.odt`): fonts, sizes, bold,

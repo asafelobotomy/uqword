@@ -40,7 +40,7 @@ Rectangle {
             Layout.preferredHeight: 30
             model: [qsTr("Text"), qsTr("Heading 1"), qsTr("Heading 2"), qsTr("Heading 3")]
             currentIndex: bar.editor ? Math.min(3, Md.headingLevel(bar.editor.area.text, bar.editor.area.cursorPosition)) : 0
-            focusPolicy: Qt.NoFocus
+            focusPolicy: Qt.TabFocus
             onActivated: i => {
                 const level = Md.headingLevel(bar.editor.area.text, bar.editor.area.cursorPosition);
                 const mark = i === 0 ? "#".repeat(Math.max(1, level)) + " " : "#".repeat(i) + " ";

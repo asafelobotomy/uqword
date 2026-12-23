@@ -58,6 +58,8 @@ Item {
     // nano's own: M-G (Ctrl+G is nano's help)
     Shortcut { sequences: ["Alt+G"]; enabled: keys.nano; onActivated: keys.win.goToLine() }
     Shortcut { sequences: ["Ctrl+Shift+L"]; onActivated: keys.win.pickLanguage() }
+    // Tab writes in the text, so F6 is the way to the buttons (and back; Esc too).
+    Shortcut { sequences: ["F6"]; onActivated: keys.win.switchArea() }
     Shortcut { sequences: ["Ctrl+Shift+N"]; onActivated: keys.win.toggleNotes() }
     Shortcut { sequences: [StandardKey.ZoomIn, "Ctrl+="]; onActivated: keys.win.zoom = Math.min(3, keys.win.zoom + 0.1) }
     Shortcut { sequences: [StandardKey.ZoomOut]; onActivated: keys.win.zoom = Math.max(0.5, keys.win.zoom - 0.1) }
