@@ -70,7 +70,7 @@ jobs:
   # `uq-tag` is the uQ release whose uqctl does the check. The Node tests run in `logic` above.
   uq:
     name: uQ Settings page
-    uses: asafelobotomy/uq/.github/workflows/app-page-check.yml@3bc0e83f96978f2f3d25576fa159e442ca935804 # v0.3.87
+    uses: asafelobotomy/uq/.github/workflows/app-page-check.yml@27f9be09a4014188ccfbe14fad99861193bbfd50 # v0.3.106
     with:
       uq-tag: v0.3.85
       node-tests: ''
