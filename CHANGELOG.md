@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0 — 2026-12-26
+
+- **Print.** Ctrl+P, or Print… in the menu, opens the desktop's print window (on uQ, uQportal's): choose the printer, the paper, which way up and which pages. The pages are laid out as Export as PDF lays them out: a Markdown note and a rich text document print formatted, plain text and code in a fixed-width font. Each page has the document's name and "page / pages" at its foot. With no printer set up, the print window prints to a PDF file. With nano keys, where Ctrl+P moves up a line, Print is in the menu.
+- CI: `tests/gui/print.sh` prints a long text file and a Markdown note with a stand-in print window and checks the pages, the paper, the page numbers and that Cancel prints nothing.
+
 ## 0.5.0 — 2026-12-26
 
 - **Two windows no longer lose each other's unsaved documents.** A second window (`uqword --new-window`) now keeps its unsaved work in a place of its own. Before, both windows wrote the same list, and each save deleted what the other had kept. If a second window stops without warning, its unsaved documents open in the first window the next time uQword starts.

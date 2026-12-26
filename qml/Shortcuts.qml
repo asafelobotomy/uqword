@@ -38,6 +38,8 @@ Item {
     Shortcut { sequences: [StandardKey.Save]; enabled: keys.ed !== null; onActivated: keys.actions.save(keys.win.current) }
     Shortcut { sequences: ["Ctrl+Shift+S"]; enabled: keys.ed !== null; onActivated: keys.actions.saveAs(keys.win.current) }
     Shortcut { sequences: ["Ctrl+Alt+S"]; onActivated: keys.actions.saveAll() }
+    // nano moves up a line with Ctrl+P; there Print is in the menu.
+    Shortcut { sequences: [StandardKey.Print]; enabled: keys.ed !== null && !keys.nano; onActivated: keys.actions.printDoc() }
     Shortcut { sequences: keys.nano ? ["Ctrl+F4"] : ["Ctrl+W", "Ctrl+F4"]; enabled: keys.ed !== null; onActivated: keys.actions.close(keys.win.current) }
     Shortcut { sequences: [StandardKey.Quit]; onActivated: keys.win.close() }
     Shortcut {

@@ -48,6 +48,8 @@ qt_add_executable(uqword
     src/linenumbers.cpp src/linenumbers.h
     src/whitespacemarks.cpp src/whitespacemarks.h
     src/richhelper.cpp src/richhelper.h
+    src/portalprint.cpp src/portalprint.h
+    src/printjob.cpp src/printjob.h
     src/instance.cpp src/instance.h
     src/provider.cpp src/provider.h
 )

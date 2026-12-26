@@ -40,6 +40,7 @@ Dialog {
             ["Ctrl+S", qsTr("Save")],
             ["Ctrl+Shift+S", qsTr("Save as")],
             ["Ctrl+Alt+S", qsTr("Save all")],
+            ["Ctrl+P", qsTr("Print")],
             ["Ctrl+W  Ctrl+F4", qsTr("Close the tab")],
             ["Ctrl+Shift+T", qsTr("Reopen the tab closed last")],
             ["Ctrl+Q", qsTr("Quit")]] },
