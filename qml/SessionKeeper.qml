@@ -54,7 +54,7 @@ Item {
         const same = r.text === d.text;
         actions.add({ path: r.path, name: r.name, language: r.language, encoding: r.encoding, eol: r.eol,
                       readOnly: r.readOnly, stamp: r.stamp, draft: same ? "" : (d.draft || "x"), rich: r.rich === true,
-                      conflict: same ? "" : "recovered" }, d.text, d.cursor);
+                      lost: r.lost || "", conflict: same ? (r.lost ? "reduced" : "") : "recovered" }, d.text, d.cursor);
     }
 
     /// `clean`: a normal quit, after "Save changes?" was answered.
@@ -107,7 +107,7 @@ Item {
     function saveFiles() {
         for (let i = 0; i < docs.count; ++i) {
             const d = docs.get(i);
-            if (d.modified && d.path && !d.readOnly && d.conflict === "")
+            if (d.modified && d.path && !d.readOnly && d.conflict === "" && d.lost === "")
                 actions.save(i);
         }
     }

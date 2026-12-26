@@ -36,8 +36,9 @@ class App : public QObject {
     Q_PROPERTY(QString version READ version CONSTANT)
 
 public:
-    /// The files given on the command line and the line to go to (0: none).
-    App(const QStringList &files, int line, QObject *parent = nullptr);
+    /// The files given on the command line and the line to go to (0: none). `firstWindow` is
+    /// false for a window beside one that already runs: it keeps its documents apart (session.h).
+    App(const QStringList &files, int line, bool firstWindow = true, QObject *parent = nullptr);
     ~App() override;
     static App *instance();
     static App *create(QQmlEngine *, QJSEngine *);

@@ -74,14 +74,17 @@ int main(int argc, char **argv)
     if (qEnvironmentVariableIsEmpty("QT_QUICK_CONTROLS_STYLE"))
         QQuickStyle::setStyle(QStringLiteral("Basic"));
 
+    // The first window listens for later `uqword FILE` calls and owns the saved session. A
+    // window beside it (--new-window, or the socket is another window's) keeps its own.
     uqword::InstanceServer server;
+    bool firstWindow = false;
     if (!newWindow) {
         if (uqword::forwardToRunning(files, line, wait))
             return 0;
-        server.listen();
+        firstWindow = server.listen();
     }
 
-    uqword::App app(files, line);
+    uqword::App app(files, line, firstWindow);
     QObject::connect(&server, &uqword::InstanceServer::openRequested, &app, &uqword::App::openRequested);
     QObject::connect(&app, &uqword::App::fileClosed, &server, &uqword::InstanceServer::fileClosed);
     if (wait)

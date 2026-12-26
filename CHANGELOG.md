@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0 — 2026-12-26
+
+- **Two windows no longer lose each other's unsaved documents.** A second window (`uqword --new-window`) now keeps its unsaved work in a place of its own. Before, both windows wrote the same list, and each save deleted what the other had kept. If a second window stops without warning, its unsaved documents open in the first window the next time uQword starts.
+- **Opening a file while uQword is busy no longer starts a second window.** A launch now waits up to 30 seconds for the running window to take the file. Before, it gave up after 3.
+- **An .odt from another program is not quietly reduced.** uQword can't keep pictures, drawings, footnotes, comments, tracked changes or page headers. When a file has any of them, a bar says which, and Save does nothing until you choose **Save a copy…** or **Save here anyway**. Auto save leaves such a file alone as well.
+- **Files in a folder you can't add files to can be saved.** A file you may change, in a folder you may not, used to fail with "Couldn't save".
+- **A list of keyboard shortcuts.** F1, or Keyboard shortcuts in the menu, shows every key.
+- A new document made from the welcome page takes the cursor, so you can type at once.
+
 ## 0.4.0 — 2026-12-23
 
 - **The buttons can be reached with the keyboard.** Tab writes in the text, so **F6** goes to the top bar; from there Tab goes through every button, the formatting bar and the status bar, and a ring shows where you are. Enter or Space presses one. F6 or Escape goes back to the text, and so does a button that is done, such as Save.

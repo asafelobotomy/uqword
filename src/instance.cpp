@@ -8,6 +8,9 @@
 
 namespace uqword {
 
+// How long a running window may take to answer. UQWORD_ANSWER_MS: tests shorten it.
+static const int kAnswerMs = qEnvironmentVariableIsSet("UQWORD_ANSWER_MS") ? qEnvironmentVariableIntValue("UQWORD_ANSWER_MS") : 30000;
+
 QString socketPath()
 {
     const QString env = qEnvironmentVariable("UQWORD_SOCKET");
@@ -31,8 +34,9 @@ bool forwardToRunning(const QStringList &files, int line, bool wait)
     s.write(data);
     if (!s.waitForBytesWritten(1000))
         return false;
-    // The window answers one byte once it has the files.
-    if (!s.waitForReadyRead(3000) || s.read(1) != "k")
+    // The window answers one byte once it has the files. It took the connection, so it runs:
+    // a window busy with a large file gets time to answer before a second one is opened.
+    if (!s.waitForReadyRead(kAnswerMs) || s.read(1) != "k")
         return false;
     // Then, for --wait, a "d" (or the window going away) when the files are closed.
     while (wait && s.state() == QLocalSocket::ConnectedState && s.bytesAvailable() == 0)

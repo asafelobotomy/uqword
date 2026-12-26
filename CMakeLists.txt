@@ -67,6 +67,7 @@ qt_add_qml_module(uqword
         qml/FormatBar.qml
         qml/GoToLine.qml
         qml/IconButton.qml
+        qml/KeysHelp.qml
         qml/LanguagePicker.qml
         qml/Lazy.qml
         qml/Main.qml

@@ -38,8 +38,11 @@ Item {
         pending[uid] = { text: text || "", cursor: cursor || 0, line: line || 0 };
         docs.append(Object.assign({ uid: uid, path: "", name: "", language: "", encoding: "UTF-8",
                                     eol: "LF", readOnly: false, admin: false, rich: false, modified: false, draft: "",
-                                    stamp: "", conflict: "" }, row));
+                                    stamp: "", conflict: "", lost: "" }, row));
         win.current = docs.count - 1;
+        // The first document after the welcome page can get the row `current` already had, so
+        // no change is signalled: put the cursor in the text here as well.
+        Qt.callLater(win.toText);
         disk.sync();
         return docs.count - 1;
     }
@@ -91,7 +94,8 @@ Item {
                 continue;
             }
             add({ path: r.path, name: r.name, language: r.language, encoding: r.encoding, eol: r.eol,
-                  readOnly: r.readOnly, stamp: r.stamp, rich: r.rich === true }, r.text, cursor, line);
+                  readOnly: r.readOnly, stamp: r.stamp, rich: r.rich === true, lost: r.lost || "",
+                  conflict: r.lost ? "reduced" : "" }, r.text, cursor, line);
             if (App.exists(r.path))
                 App.addRecent(r.path);
         }
@@ -221,6 +225,7 @@ Item {
         docs.setProperty(i, "admin", false);
         docs.setProperty(i, "stamp", "");
         docs.setProperty(i, "conflict", "");
+        docs.setProperty(i, "lost", "");   // a copy under a new name: the first file keeps its parts
         const lang = docs.get(i).rich ? "" : App.languageFor(path, ed.area.text.split("\n")[0]);
         if (lang !== "" || docs.get(i).language === "")
             docs.setProperty(i, "language", lang);

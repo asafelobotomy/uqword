@@ -16,7 +16,8 @@ height − padding. The `App` singleton has no default constructor (QML would ma
 Every text the uQ page shows goes through `UqLabel`. Keep files under 400 lines of code.
 
 Verify: `cmake --build build && ctest --test-dir build && node --test 'tests/**/*.test.mjs' &&
-qmltestrunner -import tests/uq/stub -input tests/uq && sh tests/gui/smoke.sh build`.
+qmltestrunner -import tests/uq/stub -input tests/uq && sh tests/gui/smoke.sh build && sh tests/gui/windows.sh build && sh tests/gui/odt.sh build`.
+A new window key goes in `qml/KeysHelp.qml` too (`tests/gui/keys.test.mjs` checks).
 
 Release: bump `VERSION` (and the metainfo release) in a PR; merging it tags vX.Y.Z and runs
 release.yml, whose `aur` artifact holds the AUR files. The AUR push is manual.

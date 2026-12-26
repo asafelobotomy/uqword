@@ -123,6 +123,7 @@ Menu {
     }
     MenuSeparator {}
     UqMenuItem { text: qsTr("Settings…"); onTriggered: menu.win.openSettings() }
+    UqMenuItem { text: qsTr("Keyboard shortcuts (F1)"); onTriggered: menu.win.showKeys() }
     UqMenuItem {
         text: qsTr("Make uQword the default editor")
         visible: !App.isDefault
