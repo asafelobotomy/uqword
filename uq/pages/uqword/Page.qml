@@ -194,6 +194,7 @@ SettingsPage {
             Toggle { key: "line_numbers"; label: "Line numbers"; iconName: "format-list-ordered" }
             Toggle { key: "highlight_line"; label: "Shade the current line"; iconName: "edit-select-text" }
             Toggle { key: "show_whitespace"; label: "Show spaces, tabs and line ends"; iconName: "format-text-code" }
+            Toggle { key: "spell_check"; label: "Check spelling in text and Markdown"; iconName: "tools-check-spelling" }
             Toggle { key: "markdown_preview"; label: "Show Markdown formatted beside the text"; iconName: "view-split-left-right" }
         }
 
@@ -250,7 +251,7 @@ SettingsPage {
             }
             UqLabel {
                 visible: text !== ""
-                text: ["keys", "word_wrap", "line_numbers", "highlight_line", "show_whitespace", "markdown_preview", "indent",
+                text: ["keys", "word_wrap", "line_numbers", "highlight_line", "show_whitespace", "spell_check", "markdown_preview", "indent",
                        "tab_width", "auto_indent", "auto_pairs", "trim_trailing", "final_newline", "autosave", "startup"]
                       .map(k => page.notes[k] || "").filter(t => t !== "")[0] || ""
                 color: page.errorColor

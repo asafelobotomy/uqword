@@ -49,6 +49,7 @@ Dialog {
             ["Ctrl+Shift+Tab  Ctrl+PgUp", qsTr("Previous tab")],
             ["Ctrl+F", qsTr("Find")],
             ["Ctrl+H", qsTr("Find and replace")],
+            ["Ctrl+Shift+F", qsTr("Find in the folder, or in the notes")],
             ["F3  Shift+F3", qsTr("Next and previous match")],
             ["Ctrl+G", qsTr("Go to a line")],
             ["Alt+G", qsTr("Go to a line, with nano keys")],
@@ -66,7 +67,17 @@ Dialog {
             ["Ctrl+U", qsTr("Underline (formatted documents)")],
             ["Ctrl+K", qsTr("Link")],
             ["Ctrl+1  Ctrl+2  Ctrl+3", qsTr("Heading 1, 2 and 3")],
-            ["Ctrl+Return", qsTr("Tick or untick a task")]] },
+            ["Ctrl+Return", qsTr("Tick or untick a task")],
+            ["Alt+Return", qsTr("Open the note a [[link]] names (or Ctrl+Click on it)")]] },
+        { title: qsTr("Several cursors"), rows: [
+            ["Alt+Click", qsTr("One more cursor where you click")],
+            ["Ctrl+Alt+Down", qsTr("One more cursor on the line below")],
+            ["Ctrl+Alt+Up", qsTr("One more cursor on the line above")],
+            ["Ctrl+Shift+D", qsTr("Select the word, then the next place it stands")],
+            ["Esc", qsTr("Back to one cursor")]] },
+        { title: qsTr("Spelling"), rows: [
+            ["F7", qsTr("Go to the next misspelt word")],
+            ["Ctrl+.", qsTr("Other spellings for the word at the cursor")]] },
         { title: qsTr("Window"), rows: [
             ["Ctrl++  Ctrl+-  Ctrl+0", qsTr("Larger, smaller and normal text")],
             ["Ctrl+Shift+L", qsTr("Choose the language")],

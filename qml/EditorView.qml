@@ -21,6 +21,9 @@ Item {
     readonly property alias helper: helper
     readonly property alias modal: modal
     readonly property alias richHelper: richHelper
+    readonly property alias spell: spell
+    readonly property alias cursors: cursors
+    readonly property alias more: more
     readonly property bool isRich: rich
     readonly property bool isMarkdown: language === "Markdown" && !rich
     readonly property bool wrapping: rich || App.settings.word_wrap === "on"
@@ -35,6 +38,8 @@ Item {
     signal edited()
     /// A window action asked for by Vim or nano keys: save, close, find, goToLine...
     signal command(string name)
+    signal said(string text)
+    signal noteLink(string title)
 
     function apply(e) {
         if (!e)
@@ -61,6 +66,21 @@ Item {
         area.forceActiveFocus();
     }
     function focusText() { area.forceActiveFocus(); }
+    /// The note a [[link]] at `position` names ("" when there is none there; Markdown only).
+    function linkAt(position) {
+        if (!isMarkdown)
+            return "";
+        const text = area.text, from = text.lastIndexOf("\n", position - 1) + 1;
+        const to = text.indexOf("\n", position);
+        return NoteLinks.at(text.slice(from, to < 0 ? text.length : to), position - from);
+    }
+    /// Alt+Return: to the note the link under the cursor names.
+    function followLink() {
+        const title = linkAt(area.cursorPosition);
+        if (title === "")
+            return view.said(qsTr("The cursor isn't in a [[link to a note]]"));
+        view.noteLink(title);
+    }
 
     EditorHelper {
         id: helper
@@ -156,6 +176,46 @@ Item {
                     border.width: 1
                 }
             }
+            SpellLayer {
+                id: spell
+                area: area
+                flick: flick
+                tool: helper
+                prose: view.rich || view.language === "" || view.isMarkdown
+                markdown: view.isMarkdown
+                onSaid: text => view.said(text)
+            }
+            MoreCursors {
+                id: more
+                y: flick.contentY
+                width: parent.width
+                height: flick.height
+                document: area.textDocument
+                originX: area.leftPadding
+                originY: area.topPadding
+                viewTop: flick.contentY
+                viewHeight: flick.height
+                color: Theme.accent
+                selectionColor: Qt.alpha(Theme.accent, 0.35)
+            }
+            onCursorPositionChanged: cursors.moved()
+            // uq-nav: Ctrl+Alt+Down/Up and Ctrl+Shift+D add cursors, Esc goes back to one, Alt+Return follows a link
+            TapHandler {
+                id: click
+                onTapped: p => {
+                    const at = area.positionAt(p.position.x, p.position.y);
+                    // Ctrl+click on a [[link]] goes to that note.
+                    if ((click.point.modifiers & Qt.ControlModifier) && view.linkAt(at) !== "")
+                        return view.noteLink(view.linkAt(at));
+                    cursors.clicked(at, (click.point.modifiers & Qt.AltModifier) !== 0);
+                }
+            }
+            // A right click on a word marked as misspelt offers other spellings.
+            // uq-nav: Ctrl+. offers the spellings of the word at the cursor, F7 of the next misspelt one
+            TapHandler {
+                acceptedButtons: Qt.RightButton
+                onTapped: point => spell.offer(area.positionAt(point.position.x, point.position.y), point.position.x, point.position.y, false)
+            }
             WhitespaceMarks {
                 // Only the part in view, so a long file doesn't make a huge painted image.
                 y: flick.contentY
@@ -175,7 +235,7 @@ Item {
             Keys.onPressed: event => {
                 if (view.rich)
                     return;     // rich text: the text area's own keys
-                if (modal.handle(event))
+                if (modal.handle(event) || cursors.handle(event))
                     event.accepted = true;
                 else
                     keys.handle(event);
@@ -197,6 +257,12 @@ Item {
         id: keys
         view: view
     }
+    MoreKeys {
+        id: cursors
+        view: view
+        more: more
+        onSaid: text => view.said(text)
+    }
     ModalKeys {
         id: modal
         view: view
@@ -213,6 +279,9 @@ Item {
     Loader {
         active: view.previewShown
         anchors { left: flick.right; leftMargin: 1; right: parent.right; top: parent.top; bottom: parent.bottom }
-        sourceComponent: MarkdownPreview { source: area.text }
+        sourceComponent: MarkdownPreview {
+            source: area.text
+            onNoteLink: title => view.noteLink(title)
+        }
     }
 }

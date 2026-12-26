@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.7.0 — 2026-12-26
+
+### Added
+
+- **Spell check.** Misspelt words in text, Markdown and documents get a red line (code is left
+  alone, and so are `code` and [[links]] in Markdown). Right-click one, or press Ctrl+. with the
+  cursor in it, for other spellings and "Add to the dictionary"; F7 goes to the next one. It uses
+  the hunspell dictionary of your system's language (`spell_language` picks another) and can be
+  turned off in Settings.
+- **Several cursors.** Alt+click puts one more cursor where you click, Ctrl+Alt+Down and
+  Ctrl+Alt+Up one on the next line, Ctrl+Shift+D selects the word and then the next place it
+  stands. Typing, Backspace, Delete, paste and the arrow keys act at all of them and undo
+  together; Esc goes back to one.
+- **Find in folder** (Ctrl+Shift+F, also in the menu): every line with the words in the files of
+  the open document's folder and the folders inside it, or in your notes. A click opens the file
+  at the place. Hidden files, files that aren't text and very big ones are passed over.
+- **Links between notes.** `[[Shopping list]]` in a Markdown note leads to the note of that name
+  beside it or in the notes folder: Ctrl+click it, press Alt+Return in it, or click it in the
+  preview. A note that doesn't exist yet is made.
+
+### Changed
+
+- New dependency: `hunspell` (dictionaries such as `hunspell-en_us` are optional).
+
 ## 0.6.0 — 2026-12-26
 
 - **Print.** Ctrl+P, or Print… in the menu, opens the desktop's print window (on uQ, uQportal's): choose the printer, the paper, which way up and which pages. The pages are laid out as Export as PDF lays them out: a Markdown note and a rich text document print formatted, plain text and code in a fixed-width font. Each page has the document's name and "page / pages" at its foot. With no printer set up, the print window prints to a PDF file. With nano keys, where Ctrl+P moves up a line, Print is in the menu.

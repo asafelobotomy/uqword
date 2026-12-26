@@ -102,6 +102,24 @@ function safeLink(url) {
     return /^(https?:\/\/|mailto:)/i.test(String(url || "").trim());
 }
 
+/// The note a preview link made from a [[link]] names ("note:Shopping%20list"), else "".
+function noteOf(url) {
+    url = String(url || "");
+    if (!url.startsWith("note:"))
+        return "";
+    try {
+        return decodeURIComponent(url.slice(5));
+    } catch (e) {
+        return "";
+    }
+}
+
+/// [[Title]], [[Title|shown]] and [[Title#part]] as links the preview can follow.
+function noteLinks(text) {
+    return String(text).replace(/\[\[([^\[\]|#\n]+)(#[^\[\]|\n]*)?(\|([^\[\]\n]+))?\]\]/g,
+        (m, title, part, bar, shown) => "[" + (shown || title).trim() + "](note:" + encodeURIComponent(title.trim()) + ")");
+}
+
 /// True for a picture address that would be fetched from somewhere else: any scheme but
 /// file: and data:, or "//host/…". Paths beside the note are local.
 function remotePicture(url) {
@@ -137,6 +155,6 @@ function previewSource(text) {
             fenced = !fenced;
             return line;
         }
-        return fenced ? line : fix(line);
+        return fenced ? line : noteLinks(fix(line));
     }).join("\n");
 }

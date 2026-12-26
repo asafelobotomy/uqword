@@ -26,6 +26,7 @@ add_library(uqword_core STATIC
     src/fileio.cpp src/fileio.h
     src/textops.cpp src/textops.h
     src/notes.cpp src/notes.h
+    src/foldersearch.cpp src/foldersearch.h
     src/session.cpp src/session.h
     src/mimetypes.cpp src/mimetypes.h
     src/defaultapp.cpp src/defaultapp.h
@@ -48,6 +49,10 @@ qt_add_executable(uqword
     src/linenumbers.cpp src/linenumbers.h
     src/whitespacemarks.cpp src/whitespacemarks.h
     src/richhelper.cpp src/richhelper.h
+    src/spell.cpp src/spellmarks.cpp src/spell.h
+    src/morecursors.cpp src/morecursors.h
+    src/folderfind.cpp src/folderfind.h
+    src/notelinks.cpp src/notelinks.h
     src/portalprint.cpp src/portalprint.h
     src/printjob.cpp src/printjob.h
     src/instance.cpp src/instance.h
@@ -63,6 +68,9 @@ qt_add_qml_module(uqword
     QML_FILES
         qml/ConfirmClose.qml
         qml/DocActions.qml
+        qml/SpellLayer.qml
+        qml/MoreKeys.qml
+        qml/FolderPanel.qml
         qml/EditorKeys.qml
         qml/EditorView.qml
         qml/FindBar.qml
@@ -114,8 +122,10 @@ qt_add_qml_module(uqword
         icons/bold.svg icons/case.svg icons/checklist.svg icons/chevron-down.svg icons/chevron-up.svg icons/close.svg icons/code.svg icons/export.svg icons/file.svg icons/heading.svg icons/italic.svg icons/link.svg icons/list-ordered.svg icons/list.svg icons/menu.svg icons/new.svg icons/notes.svg icons/open.svg icons/plus.svg icons/preview.svg icons/quote.svg icons/redo.svg icons/regex.svg icons/replace.svg icons/save.svg icons/search.svg icons/settings.svg icons/strike.svg icons/table.svg icons/undo.svg icons/uqword.svg icons/word.svg icons/wrap.svg icons/underline.svg icons/align-left.svg icons/align-center.svg icons/align-right.svg icons/align-justify.svg icons/indent.svg icons/outdent.svg icons/text-color.svg icons/highlight.svg icons/clear-format.svg icons/rich.svg 
 )
 
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(HUNSPELL REQUIRED IMPORTED_TARGET hunspell)
 target_link_libraries(uqword PRIVATE uqword_core Qt6::Gui Qt6::Quick Qt6::QuickControls2
-    Qt6::Network Qt6::DBus KF6::SyntaxHighlighting)
+    Qt6::Network Qt6::DBus KF6::SyntaxHighlighting PkgConfig::HUNSPELL)
 
 include(GNUInstallDirs)
 install(TARGETS uqword RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
@@ -146,4 +156,11 @@ if(UQWORD_TESTS)
     target_link_libraries(tst_odt PRIVATE uqword_core Qt6::Test Qt6::CorePrivate)
     add_test(NAME odt COMMAND tst_odt)
     set_tests_properties(odt PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
+    add_executable(tst_finding tests/core/tst_finding.cpp)
+    target_link_libraries(tst_finding PRIVATE uqword_core Qt6::Test)
+    add_test(NAME finding COMMAND tst_finding)
+    add_executable(tst_spell tests/core/tst_spell.cpp src/spell.cpp src/spellmarks.cpp src/spell.h)
+    target_link_libraries(tst_spell PRIVATE uqword_core Qt6::Quick Qt6::Test PkgConfig::HUNSPELL)
+    add_test(NAME spell COMMAND tst_spell)
+    set_tests_properties(spell PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
 endif()

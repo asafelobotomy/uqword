@@ -56,6 +56,8 @@ Item {
     Shortcut { sequences: ["Ctrl+H", StandardKey.Replace]; onActivated: keys.win.find(true) }
     Shortcut { sequences: [StandardKey.FindNext, "F3"]; onActivated: keys.win.findAgain(false) }
     Shortcut { sequences: [StandardKey.FindPrevious, "Shift+F3"]; onActivated: keys.win.findAgain(true) }
+    Shortcut { sequences: ["Ctrl+Shift+F"]; onActivated: keys.win.findInFolder() }
+    Shortcut { sequences: ["Alt+Return"]; enabled: keys.ed !== null && keys.ed.isMarkdown; onActivated: keys.ed.followLink() }
     Shortcut { sequences: ["Ctrl+G"]; enabled: !keys.nano; onActivated: keys.win.goToLine() }
     // nano's own: M-G (Ctrl+G is nano's help)
     Shortcut { sequences: ["Alt+G"]; enabled: keys.nano; onActivated: keys.win.goToLine() }
@@ -68,6 +70,11 @@ Item {
     Shortcut { sequences: ["Ctrl+0"]; onActivated: keys.win.zoom = 1 }
     Shortcut { sequences: ["Ctrl+,"]; onActivated: keys.win.openSettings() }
     Shortcut { sequences: ["F1"]; onActivated: keys.win.showKeys() }
+    Shortcut { sequences: ["Ctrl+."]; enabled: keys.ed !== null; onActivated: keys.ed.spell.offerAtCursor() }
+    Shortcut { sequences: ["Ctrl+Shift+D"]; enabled: keys.canEdit && !keys.ed.isRich; onActivated: keys.ed.cursors.next() }
+    Shortcut { sequences: ["Ctrl+Alt+Down"]; enabled: keys.canEdit && !keys.ed.isRich; onActivated: keys.ed.cursors.line(1) }
+    Shortcut { sequences: ["Ctrl+Alt+Up"]; enabled: keys.canEdit && !keys.ed.isRich; onActivated: keys.ed.cursors.line(-1) }
+    Shortcut { sequences: ["F7"]; enabled: keys.ed !== null; onActivated: keys.ed.spell.next() }
 
     Shortcut {
         sequences: ["Ctrl+/"]
