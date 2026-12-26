@@ -249,6 +249,24 @@ Item {
         dlg.open();
     }
 
+    /// Ctrl+P: the desktop's print window, then the pages as Export as PDF lays them out.
+    function printDoc() {
+        const ed = win.editor;
+        if (!ed || printer.busy)
+            return;
+        if (!printer.print(ed.area.text, ed.isRich ? "rich" : ed.isMarkdown ? "markdown" : "plain", win.doc.name || qsTr("Untitled")))
+            win.say(qsTr("A print is already being set up"));
+    }
+    PrintJob {
+        id: printer
+        onDone: error => {
+            if (error === "")
+                act.win.say(qsTr("Sent to the printer"));
+            else if (error !== "cancelled")
+                act.win.say(qsTr("Not printed: %1").arg(error));
+        }
+    }
+
     // ---- closing
 
     function close(i) {

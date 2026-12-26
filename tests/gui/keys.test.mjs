@@ -11,7 +11,7 @@ const help = readFileSync(new URL("KeysHelp.qml", root), "utf8");
 const standard = {
     New: "Ctrl+N", Open: "Ctrl+O", Save: "Ctrl+S", Quit: "Ctrl+Q", Find: "Ctrl+F", Replace: "Ctrl+H",
     FindNext: "F3", FindPrevious: "Shift+F3", ZoomIn: "Ctrl++", ZoomOut: "Ctrl+-", Bold: "Ctrl+B",
-    Italic: "Ctrl+I", Underline: "Ctrl+U",
+    Italic: "Ctrl+I", Underline: "Ctrl+U", Print: "Ctrl+P",
 };
 // Second spellings of a key that is already listed.
 const same = { "Ctrl+=": "Ctrl++" };
