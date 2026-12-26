@@ -140,4 +140,45 @@ QString createNote(const QString &titleIn)
     return path;
 }
 
+QString noteLinkAt(const QString &line, int column)
+{
+    const int open = int(line.lastIndexOf(QLatin1String("[["), qBound(0, column, int(line.size()))));
+    if (open < 0)
+        return {};
+    const int close = int(line.indexOf(QLatin1String("]]"), open + 2));
+    if (close < 0 || column > close + 2 || line.mid(open + 2, close - open - 2).contains(QLatin1String("[[")))
+        return {};
+    QString title = line.mid(open + 2, close - open - 2);
+    title = title.section(u'|', 0, 0).section(u'#', 0, 0);
+    return title.simplified();
+}
+
+QString findNote(const QStringList &folders, const QString &title)
+{
+    const QString want = title.simplified();
+    if (want.isEmpty())
+        return {};
+    for (int byTitle = 0; byTitle < 2; ++byTitle) {
+        for (const QString &folder : folders) {
+            for (const QFileInfo &fi : noteFiles(expandHome(folder))) {
+                const QString has = byTitle ? titleOf(headOf(fi.absoluteFilePath(), 4096)) : fi.completeBaseName();
+                if (has.compare(want, Qt::CaseInsensitive) == 0)
+                    return fi.absoluteFilePath();
+            }
+        }
+    }
+    return {};
+}
+
+QString createNoteIn(const QString &folder, const QString &title)
+{
+    if (title.simplified().isEmpty() || !QDir().mkpath(expandHome(folder)))
+        return {};
+    const QString path = newNotePath(folder, title);
+    SaveOptions opt;
+    if (!writeText(path, QStringLiteral("# %1\n\n").arg(QFileInfo(path).completeBaseName()), opt).isEmpty())
+        return {};
+    return path;
+}
+
 } // namespace uqword

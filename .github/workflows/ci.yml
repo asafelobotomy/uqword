@@ -37,7 +37,7 @@ jobs:
       - name: Install Qt 6, KSyntaxHighlighting and the test tools
         run: |
           pacman -Syu --noconfirm --needed base-devel git cmake ninja qt6-base qt6-declarative \
-            qt6-svg qt6-tools syntax-highlighting xorg-server-xvfb xorg-xauth xdotool dbus python \
+            qt6-svg qt6-tools syntax-highlighting hunspell hunspell-en_us xorg-server-xvfb xorg-xauth xdotool dbus python \
             imagemagick ttf-dejavu python-gobject poppler
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -61,6 +61,12 @@ jobs:
         run: sh tests/gui/odt.sh build shots
       - name: Print sends the document to the print window, laid out for its choice
         run: sh tests/gui/print.sh build shots
+      - name: Spell check marks, offers, replaces and learns
+        run: sh tests/gui/spell.sh build shots
+      - name: Several cursors type, erase and undo together
+        run: sh tests/gui/cursors.sh build shots
+      - name: A link opens or makes its note, and Find in folder opens the place
+        run: sh tests/gui/links.sh build shots
       # uQ's uq-speed kit: the window opens fast, rests while idle, and quits.
       - name: Opens fast, rests, quits
         run: python3 scripts/check-uq-speed.py -- build/uqword

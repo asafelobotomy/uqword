@@ -70,6 +70,7 @@ Menu {
     UqMenuItem { text: qsTr("Print…"); enabled: menu.ed !== null; onTriggered: menu.actions.printDoc() }
     MenuSeparator {}
     UqMenuItem { text: qsTr("Find and replace…"); enabled: menu.ed !== null; onTriggered: menu.win.find(true) }
+    UqMenuItem { text: qsTr("Find in folder…"); onTriggered: menu.win.findInFolder() }
     UqMenuItem { text: qsTr("Go to line…"); enabled: menu.ed !== null; onTriggered: menu.win.goToLine() }
     UqMenuItem { text: qsTr("Language…"); enabled: menu.ed !== null; onTriggered: menu.win.pickLanguage() }
     Menu {

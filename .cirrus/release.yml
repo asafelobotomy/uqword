@@ -33,7 +33,7 @@ steps:
         # A step below takes the checksum of GitHub's own archive of the tag, so wait for the tag there
         n=0; until curl -fsL -o /dev/null "https://github.com/asafelobotomy/uqword/archive/refs/tags/$CIRRUS_REF.tar.gz"; do n=$((n+1)); [ "$n" -lt 80 ] || { echo "the tag $CIRRUS_REF did not reach GitHub in 20 minutes: is Copies to GitHub on for this repository?"; exit 1; }; sleep 15; done
       - |
-        pacman -Syu --noconfirm --needed base-devel git github-cli curl cmake ninja qt6-base qt6-declarative qt6-svg qt6-tools syntax-highlighting
+        pacman -Syu --noconfirm --needed base-devel git github-cli curl cmake ninja qt6-base qt6-declarative qt6-svg qt6-tools syntax-highlighting hunspell
       - |
         # Check the version
         want=${CIRRUS_REF#v}

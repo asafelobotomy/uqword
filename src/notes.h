@@ -29,4 +29,16 @@ QString newNotePath(const QString &folder, const QString &title);
 /// starting with its heading; its path, or "" when it can't.
 QString createNote(const QString &title);
 
+/// The note a `[[link]]` names when `column` of `line` is inside one, else "". "[[Title|shown]]"
+/// and "[[Title#part]]" name "Title".
+QString noteLinkAt(const QString &line, int column);
+
+/// The file a note link leads to: looking in `folders` in order, a .md, .markdown or .txt file
+/// called `title` (capitals don't matter), else one whose own title (its first heading) is. ""
+/// when there is none.
+QString findNote(const QStringList &folders, const QString &title);
+
+/// Makes the note a link names in `folder`, starting with its heading; its path, or "".
+QString createNoteIn(const QString &folder, const QString &title);
+
 } // namespace uqword

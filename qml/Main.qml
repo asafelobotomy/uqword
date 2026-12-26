@@ -17,6 +17,7 @@ ApplicationWindow {
     property int current: -1
     property real zoom: 1
     property bool notesOpen: false
+    property bool folderFindOpen: false
     readonly property Item editor: current >= 0 ? editors.itemAt(current) : null
     readonly property var doc: current >= 0 && current < docs.count ? docs.get(current) : null
 
@@ -133,8 +134,17 @@ ApplicationWindow {
                 onOpenNote: path => actions.openFiles([path], 0)
                 onNewNote: title => actions.newNote(title)
             }
+            FolderPanel {
+                id: folderFind
+                visible: win.folderFindOpen
+                Layout.preferredWidth: 320
+                Layout.fillHeight: true
+                docPath: win.doc ? win.doc.path : ""
+                Keys.onEscapePressed: win.findInFolder()
+                onOpenAt: (path, line, column) => actions.openAt(path, line, column)
+            }
             Rectangle {
-                visible: win.notesOpen
+                visible: win.notesOpen || win.folderFindOpen
                 Layout.fillHeight: true
                 implicitWidth: 1
                 color: Theme.border
@@ -154,6 +164,8 @@ ApplicationWindow {
                         id: ed
                         onEdited: session.touched()
                         onCommand: n => win.modalCommand(ed.index, n)
+                        onSaid: text => win.say(text)
+                        onNoteLink: title => actions.openNoteLink(title)
                         Component.onCompleted: actions.attach(ed)
                         Connections {
                             target: ed.area.textDocument
@@ -217,8 +229,18 @@ ApplicationWindow {
     function pickLanguage() { if (editor) languages.get().open(); }
     function toggleNotes() {
         notesOpen = !notesOpen;
-        if (notesOpen)
+        if (notesOpen) {
+            folderFindOpen = false;
             notes.refresh();
+        }
+    }
+    /// Ctrl+Shift+F: the Find in folder panel, with the selected words; again to close it.
+    function findInFolder() {
+        folderFindOpen = !folderFindOpen;
+        if (!folderFindOpen)
+            return toText();
+        notesOpen = false;
+        folderFind.open(editor ? editor.area.selectedText : "");
     }
 
     Lazy {

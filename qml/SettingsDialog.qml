@@ -76,6 +76,8 @@ Dialog {
             Choice { label: qsTr("Tab width"); key: "tab_width"; values: ["2", "4", "8"]; names: ["2", "4", "8"] }
             Switch2 { label: qsTr("Keep the indent on a new line"); key: "auto_indent" }
             Switch2 { label: qsTr("Close brackets and quotes"); key: "auto_pairs" }
+            Switch2 { label: qsTr("Check spelling"); key: "spell_check" }
+            Hint { text: qsTr("In text, Markdown and documents, not in code. F7 goes to the next misspelt word; right-click one for other spellings. It uses your system's language; for another, run: uqword config set spell_language de_DE") }
             Heading { text: qsTr("Saving") }
             Switch2 { label: qsTr("Remove spaces at line ends"); key: "trim_trailing" }
             Switch2 { label: qsTr("End with a line break"); key: "final_newline" }

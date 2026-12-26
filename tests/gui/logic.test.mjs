@@ -165,3 +165,15 @@ test("the preview never fetches a picture from the network", () => {
     assert.equal(p(keep), keep);
   assert.equal(p("```\ncode\n```\n![c](https://t.example/p.png)"), "```\ncode\n```\n[c](https://t.example/p.png)");
 });
+
+test("[[links]] between notes become links the preview can follow", () => {
+  const p = M.previewSource;
+  assert.equal(p("see [[Shopping list]]."), "see [Shopping list](note:Shopping%20list).");
+  assert.equal(p("[[Trip|our trip]] and [[Plan#Costs]]"), "[our trip](note:Trip) and [Plan](note:Plan)");
+  assert.equal(p("```\n[[not a link]]\n```"), "```\n[[not a link]]\n```");
+  assert.equal(p("[[]] and [[a\nb]]"), "[[]] and [[a\nb]]");
+  assert.equal(M.noteOf("note:Shopping%20list"), "Shopping list");
+  assert.equal(M.noteOf("https://example.org"), "");
+  assert.equal(M.noteOf("note:%E0%A4%A"), "");
+  assert.equal(M.safeLink("note:x"), false);
+});

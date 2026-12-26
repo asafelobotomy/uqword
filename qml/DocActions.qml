@@ -118,6 +118,27 @@ Item {
             ed.area.cursorPosition = ed.area.length;
     }
 
+    /// A place found in a folder: the file opened (or shown) with the cursor on the words.
+    function openAt(path, line, column) {
+        openFiles([path], line);
+        const at = indexOfPath(path);
+        if (at >= 0)
+            editorAt(at).goToLine(line, column);
+    }
+    /// A [[link]] in a note: the note of that name beside it or in the notes folder, made when
+    /// there is none yet.
+    function openNoteLink(title) {
+        const from = win.doc ? win.doc.path : "";
+        let path = NoteLinks.find(from, title);
+        if (path === "") {
+            path = NoteLinks.create(from, title);
+            if (path === "")
+                return win.say(qsTr("Couldn't make the note “%1”").arg(title));
+            win.say(qsTr("New note: %1").arg(title));
+        }
+        openFiles([path], 0);
+    }
+
     function setLanguage(name) {
         if (win.current >= 0)
             docs.setProperty(win.current, "language", name);

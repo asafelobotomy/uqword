@@ -28,6 +28,15 @@ takes the place of KWrite and Marknote on uQ.
   presses one) and F6 or Escape goes back.
 - **Notes** (Ctrl+Shift+N): a panel listing the Markdown and text files in a notes folder
   (`~/Documents/Notes` by default), newest first, with search and a New note button.
+  `[[Shopping list]]` in a note links to the note of that name: Ctrl+click it or press Alt+Return
+  (a note that isn't there yet is made).
+- **Spell check**: misspelt words in text, Markdown and documents get a red line (never in code).
+  Right-click one or press Ctrl+. for other spellings, F7 for the next one. Uses hunspell's
+  dictionary for your language.
+- **Several cursors**: Alt+click, Ctrl+Alt+Down/Up, or Ctrl+Shift+D for the next place the
+  selected word stands; type at all of them at once, Esc for one again.
+- **Find in folder** (Ctrl+Shift+F): the lines with your words in every text file of the open
+  document's folder, or of your notes; a click opens the place.
 - **Formatted documents** (New document (formatted), or open an `.odt`): fonts, sizes, bold,
   italic, underline, strike-through, text colour and highlight, headings, lists, alignment and
   indents, on a page as it prints. Saved as `.odt`, so LibreOffice opens them too; export to PDF.

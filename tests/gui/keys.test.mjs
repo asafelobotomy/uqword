@@ -43,6 +43,11 @@ test("every window key is in the shortcuts list", () => {
 
 test("the shortcuts list names no key the window doesn't have", () => {
     const real = bound();
-    const extra = [...listed()].filter(k => !real.has(k));
+    // Keys and clicks the editor takes itself while there are several cursors (qml/MoreKeys.qml).
+    const more = readFileSync(new URL("MoreKeys.qml", root), "utf8") + readFileSync(new URL("EditorView.qml", root), "utf8");
+    assert.match(more, /Qt\.Key_Escape/);
+    assert.match(more, /Qt\.AltModifier/);
+    const inEditor = new Set(["Alt+Click", "Esc"]);
+    const extra = [...listed()].filter(k => !real.has(k) && !inEditor.has(k));
     assert.deepEqual(extra, []);
 });

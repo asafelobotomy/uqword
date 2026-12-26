@@ -20,7 +20,7 @@ steps:
       - |
         # Install Qt 6, KSyntaxHighlighting and the test tools
         pacman -Syu --noconfirm --needed base-devel git cmake ninja qt6-base qt6-declarative \
-          qt6-svg qt6-tools syntax-highlighting xorg-server-xvfb xorg-xauth xdotool dbus python \
+          qt6-svg qt6-tools syntax-highlighting hunspell hunspell-en_us xorg-server-xvfb xorg-xauth xdotool dbus python \
           imagemagick ttf-dejavu python-gobject poppler
       - |
         # Build (warnings are errors)
@@ -34,6 +34,9 @@ steps:
       - sh tests/gui/windows.sh build shots
       - sh tests/gui/odt.sh build shots
       - sh tests/gui/print.sh build shots
+      - sh tests/gui/spell.sh build shots
+      - sh tests/gui/cursors.sh build shots
+      - sh tests/gui/links.sh build shots
       - python3 scripts/check-uq-speed.py -- build/uqword
   # uQ Settings page (uQ's shared app-page-check workflow, written out)
   - name: uq-page

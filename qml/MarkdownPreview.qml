@@ -9,6 +9,8 @@ import "markdown.js" as Md
 Flickable {
     id: preview
     property string source
+    /// A [[link to a note]] was clicked.
+    signal noteLink(string title)
     clip: true
     contentHeight: doc.implicitHeight + 32
     boundsBehavior: Flickable.StopAtBounds
@@ -36,11 +38,13 @@ Flickable {
         font.family: Theme.fontUi
         font.pointSize: Theme.bodySize + 1
         onLinkActivated: link => {
-            if (Md.safeLink(link))
+            if (Md.noteOf(link) !== "")
+                preview.noteLink(Md.noteOf(link));
+            else if (Md.safeLink(link))
                 Qt.openUrlExternally(link);
         }
         HoverHandler {
-            cursorShape: Md.safeLink(doc.hoveredLink) ? Qt.PointingHandCursor : Qt.IBeamCursor
+            cursorShape: Md.safeLink(doc.hoveredLink) || Md.noteOf(doc.hoveredLink) !== "" ? Qt.PointingHandCursor : Qt.IBeamCursor
         }
     }
 }
