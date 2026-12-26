@@ -20,6 +20,7 @@ Dialog {
     }
     header: RowLayout {
         Label {
+            textFormat: Text.PlainText
             Layout.fillWidth: true
             Layout.margins: 18
             text: qsTr("Keyboard shortcuts")
@@ -91,6 +92,7 @@ Dialog {
                     Layout.rightMargin: 18
                     spacing: 2
                     Label {
+                        textFormat: Text.PlainText
                         Layout.topMargin: 12
                         Layout.bottomMargin: 4
                         text: group.modelData.title
@@ -107,6 +109,7 @@ Dialog {
                             Accessible.role: Accessible.StaticText
                             Accessible.name: line.modelData[1] + ": " + line.modelData[0].replace(/  /g, ", ")
                             Label {
+                                textFormat: Text.PlainText
                                 Layout.fillWidth: true
                                 text: line.modelData[1]
                                 color: Theme.text
@@ -123,6 +126,7 @@ Dialog {
                                     color: Theme.surfaceAlt
                                     border.color: Theme.border
                                     Label {
+                                        textFormat: Text.PlainText
                                         id: key
                                         anchors.centerIn: parent
                                         text: chip.modelData
