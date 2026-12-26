@@ -102,8 +102,9 @@ ApplicationWindow {
             visible: win.doc !== null && win.doc.conflict !== ""
             kind: win.doc ? win.doc.conflict : ""
             name: win.doc ? win.doc.name : ""
-            onReload: disk.reload(win.current, false)
-            onKeep: disk.keep(win.current)
+            lost: win.doc ? win.doc.lost : ""
+            onReload: kind === "reduced" ? actions.saveAs(win.current) : disk.reload(win.current, false)
+            onKeep: kind === "reduced" ? disk.accept(win.current) : disk.keep(win.current)
         }
 
         FormatBar {

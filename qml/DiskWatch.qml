@@ -57,7 +57,8 @@ Item {
         docs.setProperty(i, "stamp", r.stamp);
         docs.setProperty(i, "encoding", r.encoding);
         docs.setProperty(i, "eol", r.eol);
-        docs.setProperty(i, "conflict", "");
+        docs.setProperty(i, "lost", r.lost || "");
+        docs.setProperty(i, "conflict", r.lost ? "reduced" : "");
         if (quiet)
             win.say(qsTr("%1 changed on disk and was reloaded").arg(d.name));
     }
@@ -67,9 +68,20 @@ Item {
         docs.setProperty(i, "conflict", "");
         actions.editorAt(i).area.textDocument.modified = true;
     }
-    /// Before a save: false (and the bar shown) when the file changed since it was read.
+    /// Saving over a file with parts uQword can't keep was chosen: the bar goes and saves go on.
+    function accept(i) {
+        docs.setProperty(i, "lost", "");
+        docs.setProperty(i, "conflict", "");
+    }
+    /// Before a save: false (and the bar shown) when the file changed since it was read, or
+    /// when it has parts that the save would remove and that hasn't been agreed to yet.
     function safeToSave(i) {
         const d = docs.get(i);
+        if (d.path && d.lost !== "") {
+            docs.setProperty(i, "conflict", "reduced");
+            win.say(qsTr("Not saved: saving would remove parts of %1. Choose in the bar above the text.").arg(d.name));
+            return false;
+        }
         if (!d.path || d.stamp === "" || d.conflict === "gone")
             return true;
         const now = App.stamp(d.path);

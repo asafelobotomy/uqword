@@ -100,6 +100,49 @@ private slots:
         QCOMPARE(r.blockFormat().alignment() & Qt::AlignHorizontal_Mask, Qt::AlignRight);
     }
 
+    // What a save from here would remove is named; a file uQword wrote has none of it.
+    void namesWhatASaveWouldRemove()
+    {
+        QTemporaryDir dir;
+        QTextDocument doc;
+        doc.setHtml(QStringLiteral("<h1>Title</h1><p>text</p><ul><li>one</li></ul>"));
+        const QString own = dir.filePath(QStringLiteral("own.odt"));
+        QCOMPARE(uqword::writeRich(own, &doc), QString());
+        QCOMPARE(uqword::odtLosses(own), QStringList());
+
+        const QByteArray ns = "xmlns:office=\"urn:oasis:names:tc:opendocument:xmlns:office:1.0\" "
+            "xmlns:style=\"urn:oasis:names:tc:opendocument:xmlns:style:1.0\" "
+            "xmlns:text=\"urn:oasis:names:tc:opendocument:xmlns:text:1.0\" "
+            "xmlns:draw=\"urn:oasis:names:tc:opendocument:xmlns:drawing:1.0\" "
+            "xmlns:xlink=\"http://www.w3.org/1999/xlink\"";
+        const auto write = [&](const QString &name, const QByteArray &body, const QByteArray &master) {
+            const QString path = dir.filePath(name);
+            QZipWriter z(path);
+            z.addFile(QStringLiteral("styles.xml"), "<office:document-styles " + ns + "><office:master-styles>"
+                "<style:master-page style:name=\"Standard\">" + master + "</style:master-page>"
+                "</office:master-styles></office:document-styles>");
+            z.addFile(QStringLiteral("content.xml"), "<office:document-content " + ns + "><office:body><office:text>"
+                + body + "</office:text></office:body></office:document-content>");
+            z.close();
+            return path;
+        };
+        // Plain text with an empty header (LibreOffice writes one for some templates): nothing.
+        QCOMPARE(uqword::odtLosses(write(QStringLiteral("plain.odt"), "<text:p>hello</text:p>",
+                                         "<style:header><text:p/></style:header>")), QStringList());
+        const QString full = write(QStringLiteral("full.odt"),
+            "<text:tracked-changes><text:changed-region/></text:tracked-changes>"
+            "<text:p>a<draw:frame><draw:image xlink:href=\"Pictures/1.png\"/></draw:frame>"
+            "<text:note text:note-class=\"footnote\"><text:note-citation>1</text:note-citation>"
+            "<text:note-body><text:p>see</text:p></text:note-body></text:note>"
+            "<office:annotation><text:p>why?</text:p></office:annotation>"
+            "<draw:custom-shape/></text:p>",
+            "<style:footer><text:p>Page <text:page-number/></text:p></style:footer>");
+        QCOMPARE(uqword::odtLosses(full), (QStringList{QStringLiteral("pictures"), QStringLiteral("drawings"),
+            QStringLiteral("footnotes"), QStringLiteral("comments"), QStringLiteral("changes"),
+            QStringLiteral("headers")}));
+        QCOMPARE(uqword::odtLosses(dir.filePath(QStringLiteral("missing.odt"))), QStringList());
+    }
+
     void notAnOdt()
     {
         QTemporaryDir dir;

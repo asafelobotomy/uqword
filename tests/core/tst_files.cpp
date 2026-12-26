@@ -6,6 +6,7 @@
 #include <QFileInfo>
 #include <QTemporaryDir>
 #include <QTest>
+#include <unistd.h>
 
 using namespace uqword;
 
@@ -96,6 +97,26 @@ private slots:
         QVERIFY(QFileInfo(real).permissions() & QFile::ExeOwner);
     }
 
+    void savesAFileInAFolderThatCantBeWritten()
+    {
+        // root may write anywhere, so there the folder's mode proves nothing.
+        if (::geteuid() == 0)
+            QSKIP("needs an ordinary user");
+        QTemporaryDir dir;
+        const QString folder = dir.filePath("locked");
+        QVERIFY(QDir().mkpath(folder));
+        const QString path = folder + "/notes.txt";
+        {
+            QFile f(path);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write("old\n");
+        }
+        QVERIFY(QFile::setPermissions(folder, QFile::ReadOwner | QFile::ExeOwner));
+        const QString e = writeText(path, QStringLiteral("new\n"), SaveOptions{});
+        QFile::setPermissions(folder, QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
+        QCOMPARE(e, QString());
+        QCOMPARE(readText(path).text, QStringLiteral("new\n"));
+    }
     void missingAndFolders()
     {
         QTemporaryDir dir;

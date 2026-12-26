@@ -4,6 +4,7 @@
 #include <QFileInfo>
 #include <QHash>
 #include <QSaveFile>
+#include <QSet>
 #include <QTextDocument>
 #include <QTextDocumentWriter>
 #include <QXmlStreamReader>
@@ -206,6 +207,61 @@ QString readOdt(const QString &path, QString *error)
     readStyles(zip.fileData(QStringLiteral("styles.xml")), styles);
     readStyles(content, styles);
     return QStringLiteral("<html><body>") + bodyHtml(content, styles) + QStringLiteral("</body></html>");
+}
+
+QStringList odtLosses(const QString &path)
+{
+    QZipReader zip(path);
+    if (!zip.isReadable() || zip.status() != QZipReader::NoError)
+        return {};
+    static const char *text = "urn:oasis:names:tc:opendocument:xmlns:text:1.0";
+    static const char *draw = "urn:oasis:names:tc:opendocument:xmlns:drawing:1.0";
+    static const char *office = "urn:oasis:names:tc:opendocument:xmlns:office:1.0";
+    static const char *style = "urn:oasis:names:tc:opendocument:xmlns:style:1.0";
+    // Shapes, and charts or formulas from another program.
+    static const QSet<QString> shapes{QStringLiteral("custom-shape"), QStringLiteral("line"),
+        QStringLiteral("rect"), QStringLiteral("ellipse"), QStringLiteral("circle"), QStringLiteral("polyline"),
+        QStringLiteral("polygon"), QStringLiteral("path"), QStringLiteral("connector"), QStringLiteral("g"),
+        QStringLiteral("object"), QStringLiteral("object-ole")};
+    QSet<QString> found;
+    int inHeader = 0;   // inside a page header or footer of styles.xml
+    for (const char *part : {"content.xml", "styles.xml"}) {
+        QXmlStreamReader r(zip.fileData(QLatin1String(part)));
+        while (!r.atEnd()) {
+            const auto t = r.readNext();
+            const QStringView n = r.name(), ns = r.namespaceUri();
+            const bool header = ns == QLatin1String(style)
+                    && (n.startsWith(QLatin1String("header")) || n.startsWith(QLatin1String("footer")))
+                    && n != QLatin1String("header-style") && n != QLatin1String("footer-style")
+                    && n != QLatin1String("header-footer-properties");
+            if (t == QXmlStreamReader::EndElement && header)
+                inHeader = qMax(0, inHeader - 1);
+            if (t == QXmlStreamReader::Characters && inHeader > 0 && !r.isWhitespace())
+                found.insert(QStringLiteral("headers"));
+            if (t != QXmlStreamReader::StartElement)
+                continue;
+            if (header)
+                ++inHeader;
+            else if (inHeader > 0 && ns == QLatin1String(text) && n != QLatin1String("p")
+                     && n != QLatin1String("span"))
+                found.insert(QStringLiteral("headers"));   // a page number or another field
+            if (ns == QLatin1String(draw) && n == QLatin1String("image"))
+                found.insert(QStringLiteral("pictures"));
+            else if (ns == QLatin1String(draw) && shapes.contains(n.toString()))
+                found.insert(QStringLiteral("drawings"));
+            else if (ns == QLatin1String(text) && n == QLatin1String("note"))
+                found.insert(QStringLiteral("footnotes"));
+            else if (ns == QLatin1String(office) && n == QLatin1String("annotation"))
+                found.insert(QStringLiteral("comments"));
+            else if (ns == QLatin1String(text) && n == QLatin1String("changed-region"))
+                found.insert(QStringLiteral("changes"));
+        }
+    }
+    QStringList out;
+    for (const char *k : {"pictures", "drawings", "footnotes", "comments", "changes", "headers"})
+        if (found.contains(QLatin1String(k)))
+            out.append(QLatin1String(k));
+    return out;
 }
 
 QString writeRich(const QString &path, QTextDocument *doc)

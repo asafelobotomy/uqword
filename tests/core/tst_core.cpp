@@ -145,6 +145,48 @@ private slots:
         QVERIFY(s.recent().isEmpty());
     }
 
+    void extraWindowsKeepTheirOwnDrafts()
+    {
+        QTemporaryDir dir;
+        Session first(dir.path());
+        const QJsonArray mine{QJsonObject{{"text", "first window"}, {"title", "A"}}};
+        QVERIFY(first.save(mine, 0).isEmpty());
+        QString orphan;
+        {
+            Session extra = Session::forExtraWindow(dir.path());
+            QVERIFY(extra.extra());
+            QVERIFY(extra.dir().startsWith(dir.path() + "/windows/"));
+            QVERIFY(extra.load().value("docs").toArray().isEmpty()); // it doesn't open the first one's
+            QVERIFY(extra.save(QJsonArray{QJsonObject{{"text", "second window"}, {"title", "B"}}}, 0).isEmpty());
+            // Each save left the other's draft alone.
+            QVERIFY(first.save(first.load().value("docs").toArray(), 0).isEmpty());
+            QCOMPARE(first.load().value("docs").toArray().size(), 1);
+            QCOMPARE(extra.load().value("docs").toArray().at(0).toObject().value("text").toString(), QString("second window"));
+            // While that window runs, its work is not taken from it.
+            QCOMPARE(first.adopt(), 0);
+            // Recent files are shared.
+            write(dir.filePath("r.txt"), "x");
+            extra.addRecent(dir.filePath("r.txt"));
+            QCOMPARE(first.recent(), QStringList{dir.filePath("r.txt")});
+            orphan = extra.dir();
+        }
+        // It ended with unsaved text kept: the folder stays for the next first window.
+        QVERIFY(QFileInfo::exists(orphan + "/session.json"));
+        QCOMPARE(first.adopt(), 1);
+        QVERIFY(!QFileInfo::exists(orphan));
+        const QJsonArray all = first.load().value("docs").toArray();
+        QCOMPARE(all.size(), 2);
+        QCOMPARE(all.at(1).toObject().value("text").toString(), QString("second window"));
+        // An extra window that ends with nothing unsaved leaves nothing behind.
+        QString gone;
+        {
+            Session extra = Session::forExtraWindow(dir.path());
+            QVERIFY(extra.save(QJsonArray{QJsonObject{{"path", dir.filePath("r.txt")}}}, 0).isEmpty());
+            gone = extra.dir();
+        }
+        QVERIFY(!QFileInfo::exists(gone));
+    }
+
     void syntaxColours()
     {
         const Palette p = paletteFrom({{"present", true}, {"variant", "light"},

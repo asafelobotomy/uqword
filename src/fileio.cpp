@@ -153,6 +153,10 @@ QString writeText(const QString &pathIn, const QString &text, const SaveOptions 
     if (!QDir().mkpath(target.absolutePath()))
         return QStringLiteral("can't make the folder %1").arg(target.absolutePath());
     QSaveFile f(path);
+    // Written beside the file and swapped in, so a failed save never leaves half a file. Where
+    // the folder itself can't be written (a file you may change in a folder you may not), the
+    // file is written in place instead of failing.
+    f.setDirectWriteFallback(true);
     if (!f.open(QIODevice::WriteOnly))
         return QStringLiteral("can't write %1: %2").arg(path, f.errorString());
     f.write(encodeText(prepareText(text, opt), opt.encoding));

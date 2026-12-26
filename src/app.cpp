@@ -30,8 +30,9 @@ namespace uqword {
 
 static App *s_instance = nullptr;
 
-App::App(const QStringList &files, int line, QObject *parent)
-    : QObject(parent), m_initial(files), m_initialLine(line)
+App::App(const QStringList &files, int line, bool firstWindow, QObject *parent)
+    : QObject(parent), m_session(firstWindow ? Session() : Session::forExtraWindow()), m_initial(files),
+      m_initialLine(line)
 {
     s_instance = this;
     loadSettings();
@@ -201,7 +202,8 @@ QVariantMap App::readRich(const QString &path) const
     return {{"path", path}, {"name", fi.fileName()}, {"text", html}, {"rich", true},
             {"encoding", QStringLiteral("UTF-8")}, {"eol", QStringLiteral("LF")},
             {"readOnly", fi.exists() && !fi.isWritable()}, {"binary", false}, {"error", error},
-            {"stamp", stamp(path)}, {"language", QString()}};
+            {"stamp", stamp(path)}, {"language", QString()},
+            {"lost", fi.exists() ? odtLosses(path).join(u' ') : QString()}};
 }
 
 QString App::writeFile(const QString &pathOrUrl, const QString &text, const QString &encoding,
@@ -293,6 +295,9 @@ QString App::newNote(const QString &title)
 
 QVariantMap App::loadSession() const
 {
+    // The first window also takes in what a crashed extra window had unsaved.
+    if (!m_session.extra() && m_session.adopt() > 0)
+        qInfo("uqword: brought back unsaved documents from a window that stopped unexpectedly");
     return m_session.load().toVariantMap();
 }
 
