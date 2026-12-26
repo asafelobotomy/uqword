@@ -55,6 +55,10 @@ jobs:
       - run: scripts/check-uq-nav.sh
       - name: The window types, saves, and keeps a draft
         run: sh tests/gui/smoke.sh build shots
+      - name: Two windows keep their drafts apart, and a crashed one's come back
+        run: sh tests/gui/windows.sh build shots
+      - name: An .odt with a picture and a footnote is not saved over unasked
+        run: sh tests/gui/odt.sh build shots
       # uQ's uq-speed kit: the window opens fast, rests while idle, and quits.
       - name: Opens fast, rests, quits
         run: python3 scripts/check-uq-speed.py -- build/uqword

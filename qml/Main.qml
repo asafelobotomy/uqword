@@ -234,6 +234,11 @@ ApplicationWindow {
         SettingsDialog {}
     }
     function openSettings() { settingsDialog.get().open(); }
+    Lazy {
+        id: keysHelp
+        KeysHelp {}
+    }
+    function showKeys() { keysHelp.get().open(); }
 
     Toast { id: toast }
 

@@ -65,6 +65,7 @@ Item {
     Shortcut { sequences: [StandardKey.ZoomOut]; onActivated: keys.win.zoom = Math.max(0.5, keys.win.zoom - 0.1) }
     Shortcut { sequences: ["Ctrl+0"]; onActivated: keys.win.zoom = 1 }
     Shortcut { sequences: ["Ctrl+,"]; onActivated: keys.win.openSettings() }
+    Shortcut { sequences: ["F1"]; onActivated: keys.win.showKeys() }
 
     Shortcut {
         sequences: ["Ctrl+/"]
