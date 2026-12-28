@@ -37,7 +37,7 @@ window() { xdotool search --name "$1"; }
 pages() { pdfinfo "$1" | awk '/^Pages:/ {print $2}'; }
 paper() { pdfinfo "$1" | awk '/^Page size:/ {printf "%.0fx%.0f", $3, $5}'; }
 
-Xvfb :96 -screen 0 1280x800x24 >/dev/null 2>&1 &
+Xvfb :96 -noreset -screen 0 1280x800x24 >/dev/null 2>&1 &
 sleep 1
 echo '{}' > "$work/answer.json"
 python3 "$here/fake-print-portal.py" "$work/out" "$work/answer.json" &

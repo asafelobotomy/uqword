@@ -32,7 +32,7 @@ wait_for() { # seconds, description, command...
 }
 window() { xdotool search --name "$1"; }
 
-Xvfb :93 -screen 0 1280x800x24 >/dev/null 2>&1 &
+Xvfb :93 -noreset -screen 0 1280x800x24 >/dev/null 2>&1 &
 sleep 1
 "$build/uqword" "$notes/Index.md" >"$work/log" 2>&1 &
 wait_for 20 "the window never opened" window "Index.md"

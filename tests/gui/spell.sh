@@ -42,7 +42,7 @@ open() { # file: a fresh window with it, text focused, cursor at the start
 }
 close() { kill "$app" 2>/dev/null || true; wait "$app" 2>/dev/null || true; }
 
-Xvfb :95 -screen 0 1280x800x24 >/dev/null 2>&1 &
+Xvfb :95 -noreset -screen 0 1280x800x24 >/dev/null 2>&1 &
 sleep 1
 "$build/uqword" config set spell_language xx_XX >/dev/null
 
