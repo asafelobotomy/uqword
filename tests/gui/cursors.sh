@@ -42,7 +42,7 @@ expect() { # file, wanted text, what went wrong
     [ "$got" = "$2" ] || fail "$3: got '$got'"
 }
 
-Xvfb :94 -screen 0 1280x800x24 >/dev/null 2>&1 &
+Xvfb :94 -noreset -screen 0 1280x800x24 >/dev/null 2>&1 &
 sleep 1
 
 # 1. A cursor on each of three lines: typing, End, Backspace and Esc.

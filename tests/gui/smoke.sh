@@ -30,7 +30,7 @@ wait_for() { # seconds, description, command...
 window() { xdotool search --name "$1"; }
 shot() { [ -z "$shots" ] || { mkdir -p "$shots"; import -window root "$shots/$1.png"; }; }
 
-Xvfb :97 -screen 0 1280x800x24 >/dev/null 2>&1 &
+Xvfb :97 -noreset -screen 0 1280x800x24 >/dev/null 2>&1 &
 sleep 1
 
 # 1. Type into a file that doesn't exist yet and save it with Ctrl+S.

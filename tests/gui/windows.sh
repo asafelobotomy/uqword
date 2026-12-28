@@ -33,7 +33,7 @@ wait_for() { # seconds, description, command...
 at_least() { [ "$(xdotool search --onlyvisible --name "uQword" 2>/dev/null | wc -l)" -ge "$1" ]; }
 has() { grep -rlq "$1" "$2" 2>/dev/null; }
 
-Xvfb :96 -screen 0 1280x800x24 >/dev/null 2>&1 &
+Xvfb :96 -noreset -screen 0 1280x800x24 >/dev/null 2>&1 &
 sleep 1
 
 # 1. The first window, with an unsaved document.

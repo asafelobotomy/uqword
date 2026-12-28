@@ -32,7 +32,7 @@ wait_for() { # seconds, description, command...
 window() { xdotool search --name "$1"; }
 changed() { ! cmp -s "$1" "$2"; }
 
-Xvfb :95 -screen 0 1280x800x24 >/dev/null 2>&1 &
+Xvfb :95 -noreset -screen 0 1280x800x24 >/dev/null 2>&1 &
 sleep 1
 
 # 1. Ctrl+S on the file with a picture and a footnote writes nothing.
